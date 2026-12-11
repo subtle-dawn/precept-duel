@@ -35,7 +35,7 @@ export class BattleEffects {
  async attack(event){
  const layer=document.createElement('div');layer.className=`attack-reveal${event.knockout?' is-knockout':''}`;layer.setAttribute('role','status');layer.setAttribute('aria-live','assertive');
  const panel=document.createElement('div');panel.className='attack-panel';
- const caption=document.createElement('div');caption.className='eyebrow';caption.textContent=event.index===0?'YOUR ROLE / あなたの攻撃':'CPU ROLE / 相手の攻撃';
+ const caption=document.createElement('div');caption.className='eyebrow';caption.textContent=(event.index===0?'YOUR ROLE / あなたの攻撃':'CPU ROLE / 相手の攻撃')+(event.chainIndex>1?` / ${event.chainIndex}連鎖`:'');
  const title=document.createElement('h2');title.textContent=event.roleName;
  const row=document.createElement('div');row.className='attack-cards';
  for(const card of event.cards){const color=COLORS.find(c=>c.id===card.color);const item=document.createElement('div');item.className='attack-card';item.style.setProperty('--card',color.hex);const name=document.createElement('strong');name.textContent=color.name;const description=document.createElement('span');description.innerHTML=colorizeRule(ruleById(card.ruleId).description);item.append(name,description);row.append(item);}

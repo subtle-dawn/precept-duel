@@ -16,10 +16,14 @@ export function evaluateActions(s,index,random=Math.random){
    if(loss>=a.hp)score-=10000;
    if(type==='place'){
     const field=target?a.field.map(c=>c.id===target.id?card:c):[...a.field,card];
-    let best=0;
-    for(const role of findRoles(field)){
-     const attackCost=cost(s,a,'attack',undefined,known);if(attackCost+loss>=a.hp)continue;
-     const damage=role.damage*(a.effects.power?2:1);best=Math.max(best,damage*w.role-attackCost+(damage>=b.hp?5000:0));
+    let best=0,remainingLP=a.hp-loss,targetLP=b.hp,hit=0;const simulated=[...field];
+    while(remainingLP>0){
+     const role=findRoles(simulated).sort((x,y)=>y.damage-x.damage||x.start-y.start)[0];if(!role)break;
+     const attackCost=cost(s,a,'attack',undefined,known);remainingLP-=attackCost;best-=attackCost;
+     if(remainingLP<=0){best-=10000;break;}
+     const damage=role.damage*(a.effects.power&&hit===0?2:1);hit++;targetLP-=damage;best+=damage*w.role;
+     simulated.splice(role.start,role.length);
+     if(targetLP<=0){best+=5000;break;}
     }
     score+=best;const tail=field.slice(-6).map(c=>c.color);
     score+=w.future*(new Set(tail).size*1.2+tail.filter(c=>c===card.color).length*1.8);

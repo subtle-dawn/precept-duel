@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createGame,playCard} from '../js/game.js';
+import {makeCard} from '../js/cards.js';
+import {evaluateActions} from '../js/cpu.js';
+function setup(){const s=createGame(),a=s.players[0];a.field=['red','red','blue','green','blue','red'].map(c=>makeCard(c));a.hand=[makeCard('blue')];return s;}
+test('overwriting creates blue trinity then red trinity and ends turn only once',()=>{const s=setup(),a=s.players[0];playCard(s,0,a.hand[0].id,'place',a.field[3].id);const hits=s.events.filter(e=>e.type==='attack');assert.equal(hits.length,2);assert.deepEqual(hits.map(e=>e.cards.map(c=>c.color)),[['blue','blue','blue'],['red','red','red']]);assert.equal(hits[1].chainIndex,2);assert.equal(a.field.length,0);assert.equal(s.players[1].hp,80);assert.equal(a.sp,20);assert.equal(s.turn,2);assert.equal(s.events.filter(e=>e.type==='turn').length,1);});
+test('power boosts first link only and lethal first link cancels remaining chain',()=>{for(const hp of [100,20]){const s=setup(),a=s.players[0];a.effects.power=true;s.players[1].hp=hp;playCard(s,0,a.hand[0].id,'place',a.field[3].id);const hits=s.events.filter(e=>e.type==='attack');assert.deepEqual(hits.map(e=>e.damage),hp===100?[20,10]:[20]);if(hp===20){assert.equal(s.winner,0);assert.equal(a.field.length,3);assert.equal(s.turn,1);}}});
+test('consecutive-turn precept applies each link and self KO stops chain before attack',()=>{const s=setup(),a=s.players[0];s.rules=['repeat-attack'];a.previous.attacked=true;a.hp=30;playCard(s,0,a.hand[0].id,'place',a.field[3].id);assert.equal(s.winner,1);assert.equal(a.hp,0);assert.equal(s.players[1].hp,90);assert.equal(s.events.filter(e=>e.type==='attack').length,1);assert.equal(a.stats.violations,2);assert.equal(a.field.length,3);assert.equal(s.turn,1);});
+test('CPU values a winning chain when choosing replacement',()=>{const s=setup(),target=s.players[0].field[3].id;s.players[1].hp=20;const best=evaluateActions(s,0,()=>.5)[0];assert.equal(best.type,'place');assert.equal(best.targetId,target);assert(best.score>4000);});
