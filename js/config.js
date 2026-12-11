@@ -1,2 +1,2 @@
-export const CONFIG = { hp:100, hand:5, maxField:6, maxRules:5, penalty:15, spMax:100, spGain:20, duration:3, copies:1, cpuDelay:850 };
+export const CONFIG = { hp:100, hand:5, maxField:6, maxRules:5, penalty:15, spMax:100, spGain:20, duration:3, copies:1, cpuDelay:850, revealHoldMs:2000, revealInMs:350, revealOutMs:200 };
 export const COLORS = [{id:'red',name:'赤',symbol:'◆',hex:'#df626c'},{id:'blue',name:'青',symbol:'◈',hex:'#609cde'},{id:'green',name:'緑',symbol:'♣',hex:'#6bb39a'},{id:'yellow',name:'黄',symbol:'✦',hex:'#e7c46a'},{id:'purple',name:'紫',symbol:'☽',hex:'#ae8bdb'},{id:'pink',name:'桃',symbol:'❀',hex:'#e79ec2'}];

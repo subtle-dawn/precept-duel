@@ -123,3 +123,5 @@
 .ability-reveal-panel h2 { color:#ffe6af; font-size:clamp(36px,6vw,78px); margin:16px 0; letter-spacing:.12em; text-shadow:0 0 28px #c7a0fa99; }
 .ability-sigil { position:absolute; color:#d6b878; font-size:clamp(260px,50vw,550px); line-height:1; text-shadow:0 0 50px #bb8ff199; }
 .in-battle .ability-button[data-active="true"],.in-battle .ability-button[data-active="true"]:disabled { opacity:1; color:#ffe8b7; border-color:#f2cc83; background:#c5a76a22; box-shadow:0 0 13px #e6bc7280,inset 0 0 9px #e6bc7230; text-shadow:0 0 8px #e6bc7280; }
+.ability-reveal-panel .ability-description { min-height:0; max-width:760px; margin:20px auto 0; font-size:clamp(18px,2.2vw,28px); line-height:1.8; color:#fff0d8; }
+.ability-sigil { opacity:.4; }

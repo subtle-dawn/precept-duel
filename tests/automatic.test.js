@@ -24,5 +24,5 @@ test('color-changing ability triggers an immediate attack without ending turn',(
 test('battle has drop targets, simplified cards and LP with no manual action controls',()=>{
  const html=battle(createGame(),{});assert(html.includes('data-drop="place"'));assert(html.includes('data-drop="rule"'));assert(html.includes('draggable="true"'));assert(html.includes('>LP<'));
  for(const name of ['place','rule','attack','end'])assert(!html.includes(`data-action="${name}"`));
- assert(!html.includes('class="hint"'));assert(!html.includes('class="symbol"'));assert(!html.includes('class="rule-name"'));assert(html.includes('rule-description'));assert(html.indexOf('ability-button')<html.lastIndexOf('>LP<'));
+ assert(!html.includes('class="hint"'));assert(!html.includes('class="symbol"'));assert(html.includes('class="rule-name"'));assert(html.includes('rule-description'));assert(html.indexOf('ability-button')<html.lastIndexOf('>LP<'));
 });

@@ -1,5 +1,5 @@
 import {CONFIG,COLORS} from './config.js';
-import {createGame,playCard,ability,discardField,finish,log} from './game.js';
+import {createGame,playCard,ability,finish,log} from './game.js';
 import {cpuTurn,evaluateActions} from './cpu.js';
 import {makeCard} from './cards.js';
 import {title,selection,battle,result,help} from './ui.js';
@@ -63,10 +63,13 @@ render();
 
 let draggedCard=null,draggedFrom=null;
 function canDrag(){return screen==='battle'&&state?.winner===null&&state.active===0&&!view.auto&&!view.animating&&!state.players[0].turn.used;}
-function validDrop(type){if(!canDrag())return false;const a=state.players[0];if(draggedFrom==='field')return type==='discard'&&a.field.length===CONFIG.maxField&&a.field.some(c=>c.id===draggedCard);if(type==='discard')return false;const card=a.hand.find(c=>c.id===draggedCard);return !!card&&(type==='place'?a.field.length<CONFIG.maxField:type==='rule'&&!state.rules.includes(card.ruleId));}
-function clearDrop(){app.querySelectorAll('.drop-active,.dragging').forEach(el=>el.classList.remove('drop-active','dragging'));}
-app.addEventListener('dragstart',e=>{const card=e.target.closest('[data-card],.player-zone [data-field]');if(!card||!canDrag()){e.preventDefault();return;}draggedFrom=card.dataset.field?'field':'hand';if(draggedFrom==='field'&&state.players[0].field.length!==CONFIG.maxField){e.preventDefault();return;}draggedCard=card.dataset.card||card.dataset.field;e.dataTransfer.setData('text/plain',draggedCard);e.dataTransfer.effectAllowed='move';card.classList.add('dragging');});
-app.addEventListener('dragover',e=>{const zone=e.target.closest('[data-drop]');if(zone&&validDrop(zone.dataset.drop)){e.preventDefault();e.dataTransfer.dropEffect='move';zone.classList.add('drop-active');}});
+function validDrop(type,zone){if(!canDrag())return false;const a=state.players[0],card=a.hand.find(c=>c.id===draggedCard);if(!card)return false;if(type==='replace')return a.field.length===CONFIG.maxField&&a.field.some(c=>c.id===zone?.dataset.field);if(type==='place')return a.field.length<CONFIG.maxField;return type==='rule'&&!state.rules.includes(card.ruleId);}
+function clearDrop(){app.querySelectorAll('.drop-active,.drop-available,.dragging').forEach(el=>el.classList.remove('drop-active','drop-available','dragging'));}
+app.addEventListener('dragstart',e=>{const card=e.target.closest('[data-card]');if(!card||!canDrag()){e.preventDefault();return;}draggedFrom='hand';draggedCard=card.dataset.card;e.dataTransfer.setData('text/plain',draggedCard);e.dataTransfer.effectAllowed='move';card.classList.add('dragging');app.querySelectorAll('[data-drop]').forEach(zone=>zone.classList.toggle('drop-available',validDrop(zone.dataset.drop,zone)));});
+app.addEventListener('dragover',e=>{const zone=e.target.closest('[data-drop]');if(zone&&validDrop(zone.dataset.drop,zone)){e.preventDefault();e.dataTransfer.dropEffect='move';zone.classList.add('drop-active');}});
 app.addEventListener('dragleave',e=>{const zone=e.target.closest('[data-drop]');if(zone&&!zone.contains(e.relatedTarget))zone.classList.remove('drop-active');});
 app.addEventListener('dragend',()=>{draggedCard=null;draggedFrom=null;clearDrop();});
-app.addEventListener('drop',e=>{const zone=e.target.closest('[data-drop]');if(!zone)return;e.preventDefault();const valid=validDrop(zone.dataset.drop),id=draggedCard;draggedCard=null;draggedFrom=null;clearDrop();if(valid&&e.dataTransfer.getData('text/plain')===id&&(zone.dataset.drop==='discard'?discardField(state,0,id):playCard(state,0,id,zone.dataset.drop))){Object.assign(view,{card:null,role:null,target:null,targeting:false});render();}});
+app.addEventListener('drop',e=>{const zone=e.target.closest('[data-drop]');if(!zone)return;e.preventDefault();const valid=validDrop(zone.dataset.drop,zone),id=draggedCard;draggedCard=null;draggedFrom=null;clearDrop();if(valid&&e.dataTransfer.getData('text/plain')===id&&playCard(state,0,id,zone.dataset.drop==='replace'?'place':zone.dataset.drop,zone.dataset.drop==='replace'?zone.dataset.field:null)){Object.assign(view,{card:null,role:null,target:null,targeting:false});render();}});
+
+document.querySelector('#header-help').addEventListener('click',()=>document.querySelector('#rules-dialog').showModal());
+document.querySelector('#header-title').addEventListener('click',()=>{screen='title';view.auto=false;audio.stop();render();});
