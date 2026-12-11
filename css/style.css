@@ -1,8 +1,9 @@
-﻿:root{color-scheme:dark;--gold:#c5a76a;--ink:#0d1016;--muted:#9195a2;--line:#bda16b35}
+:root{--font-mincho:"Yu Mincho","YuMincho","Hiragino Mincho ProN","Hiragino Mincho Pro","Noto Serif CJK JP","MS PMincho",serif}
+:root{color-scheme:dark;--gold:#c5a76a;--ink:#0d1016;--muted:#9195a2;--line:#bda16b35}
 
 *{box-sizing:border-box}
 
-body{margin:0;background:radial-gradient(ellipse at 50% 0,#252139 0,transparent 60%),#0d1016;color:#eee9df;font:14px/1.6 'Yu Gothic',Meiryo,sans-serif}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#252139 0,transparent 60%),#0d1016;color:#eee9df;font:14px/1.6 var(--font-mincho)}
 
 button,input,select{font:inherit}
 
@@ -18,13 +19,13 @@ header{height:76px;display:flex;align-items:center;justify-content:space-between
 
 a{color:var(--gold);text-decoration:none}
 
-header a{font-family:serif;font-size:23px;letter-spacing:3px}
+header a{font-family:var(--font-mincho);font-size:23px;letter-spacing:3px}
 
-header span{font:10px sans-serif;letter-spacing:4px;margin-left:20px}
+header span{font:10px var(--font-mincho);letter-spacing:4px;margin-left:20px}
 
 main{max-width:1500px;margin:auto;padding:28px 4%}
 
-h1,h2,h3{font-family:'Yu Mincho',serif;font-weight:500}
+h1,h2,h3{font-family:var(--font-mincho);font-weight:500}
 
 h1{font-size:72px;letter-spacing:14px;margin:12px 0}
 
@@ -52,7 +53,7 @@ p{color:#b4b3bd}
 
 .character.selected{border-color:var(--gold);background:#c5a76a15;box-shadow:inset 0 0 22px #c5a76a12}
 
-.character strong{display:block;font:44px serif;color:var(--gold)}
+.character strong{display:block;font:44px var(--font-mincho);color:var(--gold)}
 
 .character small{display:block;color:var(--muted)}
 
@@ -74,7 +75,7 @@ p{color:#b4b3bd}
 
 .profile{display:flex;gap:15px;align-items:center}
 
-.portrait{border:1px solid var(--gold);width:50px;height:59px;border-radius:30px 30px 0 0;display:grid;place-items:center;font:32px serif;color:var(--gold);background:#c5a76a0b}
+.portrait{border:1px solid var(--gold);width:50px;height:59px;border-radius:30px 30px 0 0;display:grid;place-items:center;font:32px var(--font-mincho);color:var(--gold);background:#c5a76a0b}
 
 .profile-info{flex:1}
 
@@ -262,7 +263,7 @@ header span strong{font-weight:700}
 .deck-count{display:flex;align-items:baseline;justify-content:center;gap:6px;color:var(--gold)}
 
 
-.deck-count strong{font:32px Georgia,serif}
+.deck-count strong{font:32px var(--font-mincho)}
 
 
 .deck-count span,.deck-panel p{font-size:11px}
@@ -312,5 +313,6 @@ header{padding:0 4%}
 header a{font-size:20px}
 
 }
+
 
 

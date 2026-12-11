@@ -1,3 +1,5 @@
+import {installCardInspector} from './card-inspector.js';
+import {resolveDrop} from './input.js';
 import {CONFIG,COLORS} from './config.js';
 import {createGame,playCard,ability,finish,log} from './game.js';
 import {cpuTurn,evaluateActions} from './cpu.js';
@@ -10,13 +12,14 @@ const effects=new BattleEffects(audio);
 let revision=0;
 let screen='title',player='mizumi',cpu='samina',state=null,timer=null;
 const view={card:null,role:null,target:null,color:'red',targeting:false,auto:false,debug:new URLSearchParams(location.search).get('debug')==='1',evaluations:[]};
+const inspector=installCardInspector(app,{getCard:id=>state?.players[0].hand.find(card=>card.id===id),getRule:id=>state&&!state.players[0].effects.smoke&&state.rules.includes(id)?id:null,canInspect:()=>screen==='battle'&&state?.active===0&&!view.animating&&!view.auto});
 document.querySelector('#rule-help').innerHTML=help();
 async function render(){
- clearTimeout(timer);const current=++revision;effects.cancel();effects.captureOrigins();
+ inspector.close();clearTimeout(timer);const current=++revision;effects.cancel();effects.captureOrigins();
  const events=screen==='battle'?state.events.splice(0):[];
  view.counts=events.find(e=>e.countsBefore)?.countsBefore||null;view.pendingDraws=new Set(events.filter(e=>e.type==='turn'&&e.card).map(e=>e.card.id));view.animating=events.length>0;view.rules=events.find(e=>e.rulesBefore)?.rulesBefore||null;view.fields={};for(const event of events)if(event.field&&!view.fields[event.index])view.fields[event.index]=event.field;
  document.body.classList.toggle('in-battle',screen==='battle');
- const paint=()=>{app.innerHTML=screen==='title'?title():screen==='select'?selection(player,cpu):screen==='result'?result(state):battle(state,view);};
+ const paint=()=>{app.innerHTML=screen==='title'?title():screen==='select'?selection(player,cpu):screen==='result'?result(state):battle(state,view);if(screen==='battle')syncTargets();};
  paint();
  if(events.length)await effects.run(events);
  if(current!==revision)return;
@@ -28,9 +31,9 @@ async function render(){
 function start(){state=createGame(player,cpu);screen='battle';Object.assign(view,{card:null,role:null,target:null,targeting:false,auto:false,evaluations:[]});audio.play(cpu);render();}
 function cast(force=false){const a=state.players[state.active];if(a.character==='mizumi'){if(!a.field.length){log(state,'色仕掛けには自分の場のカードが必要です。');return;}if(force){ability(state,state.active,{cardId:a.field[0].id,color:COLORS[(COLORS.findIndex(c=>c.id===a.field[0].color)+1)%6].id},true);}else view.targeting=true;}else ability(state,state.active,{},force);}
 app.addEventListener('change',e=>{if(e.target.id==='target-color')view.color=e.target.value;});
-app.addEventListener('click',e=>{const el=e.target.closest('button');if(!el||el.disabled||view.animating)return;
+app.addEventListener('click',e=>{if(view.animating)return;const zone=e.target.closest('[data-drop]');if(zone&&!view.targeting&&view.card&&canDrag()){const action=resolveDrop(state,view.card,zone.dataset.drop,zone.dataset.field);if(action&&playCard(state,0,view.card,action.type,action.targetId)){Object.assign(view,{card:null,target:null,targeting:false});render();return;}}const el=e.target.closest('button');if(!el||el.disabled||view.animating)return;
  if(el.dataset.character){if(el.dataset.side==='player')player=el.dataset.character;else cpu=el.dataset.character;render();return;}
- if(el.dataset.card&&screen==='battle'&&state.active===0&&!view.auto){view.card=el.dataset.card;render();return;}
+ if(el.dataset.card&&screen==='battle'&&state.active===0&&!view.auto){view.card=view.card===el.dataset.card?null:el.dataset.card;app.querySelectorAll('[data-card]').forEach(card=>{const selected=card.dataset.card===view.card;card.classList.toggle('selected',selected);card.setAttribute('aria-pressed',String(selected));});syncTargets();return;}
  if(el.dataset.field&&screen==='battle'&&state.active===0&&!view.auto&&view.targeting&&state.players[0].field.some(c=>c.id===el.dataset.field)){view.target=el.dataset.field;render();return;}
  if(el.dataset.role){view.role=el.dataset.role;render();return;}
  const action=el.dataset.action;
@@ -49,7 +52,7 @@ app.addEventListener('click',e=>{const el=e.target.closest('button');if(!el||el.
 
 
 
- if(action==='ability')cast();
+ if(action==='ability'){view.card=null;cast();}
  if(action==='confirm-ability'){if(ability(state,0,{cardId:view.target,color:view.color})){view.targeting=false;view.target=null;}}
  if(action==='cancel-ability')view.targeting=false;
  }if(view.debug&&state.winner===null)view.evaluations=evaluateActions(state,state.active);render();
@@ -63,12 +66,13 @@ render();
 
 let draggedCard=null,draggedFrom=null;
 function canDrag(){return screen==='battle'&&state?.winner===null&&state.active===0&&!view.auto&&!view.animating&&!state.players[0].turn.used;}
-function validDrop(type,zone){if(!canDrag())return false;const a=state.players[0],card=a.hand.find(c=>c.id===draggedCard);if(!card)return false;if(type==='replace')return a.field.length===CONFIG.maxField&&a.field.some(c=>c.id===zone?.dataset.field);if(type==='place')return a.field.length<CONFIG.maxField;return type==='rule'&&!state.rules.includes(card.ruleId);}
+function validDrop(type,zone){return canDrag()&&!!resolveDrop(state,draggedCard||view.card,type,zone?.dataset.field);}
+function syncTargets(){if(screen!=='battle')return;app.querySelectorAll('[data-drop]').forEach(zone=>zone.classList.toggle('drop-available',validDrop(zone.dataset.drop,zone)));}
 function clearDrop(){app.querySelectorAll('.drop-active,.drop-available,.dragging').forEach(el=>el.classList.remove('drop-active','drop-available','dragging'));}
 app.addEventListener('dragstart',e=>{const card=e.target.closest('[data-card]');if(!card||!canDrag()){e.preventDefault();return;}draggedFrom='hand';draggedCard=card.dataset.card;e.dataTransfer.setData('text/plain',draggedCard);e.dataTransfer.effectAllowed='move';card.classList.add('dragging');app.querySelectorAll('[data-drop]').forEach(zone=>zone.classList.toggle('drop-available',validDrop(zone.dataset.drop,zone)));});
 app.addEventListener('dragover',e=>{const zone=e.target.closest('[data-drop]');if(zone&&validDrop(zone.dataset.drop,zone)){e.preventDefault();e.dataTransfer.dropEffect='move';zone.classList.add('drop-active');}});
 app.addEventListener('dragleave',e=>{const zone=e.target.closest('[data-drop]');if(zone&&!zone.contains(e.relatedTarget))zone.classList.remove('drop-active');});
-app.addEventListener('dragend',()=>{draggedCard=null;draggedFrom=null;clearDrop();});
+app.addEventListener('dragend',()=>{draggedCard=null;draggedFrom=null;clearDrop();syncTargets();});
 app.addEventListener('drop',e=>{const zone=e.target.closest('[data-drop]');if(!zone)return;e.preventDefault();const valid=validDrop(zone.dataset.drop,zone),id=draggedCard;draggedCard=null;draggedFrom=null;clearDrop();if(valid&&e.dataTransfer.getData('text/plain')===id&&playCard(state,0,id,zone.dataset.drop==='replace'?'place':zone.dataset.drop,zone.dataset.drop==='replace'?zone.dataset.field:null)){Object.assign(view,{card:null,role:null,target:null,targeting:false});render();}});
 
 document.querySelector('#header-help').addEventListener('click',()=>document.querySelector('#rules-dialog').showModal());
