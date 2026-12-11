@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {battle} from '../js/ui.js';
+import {colorizeRule} from '../js/text.js';
+import {createGame} from '../js/game.js';
+import {makeCard} from '../js/cards.js';
+import {BattleEffects} from '../js/effects.js';
+test('field cards omit descriptions while hand cards keep colored precepts',()=>{const s=createGame();s.players[0].field=[makeCard('red')];s.players[1].field=[makeCard('blue')];s.players[0].hand=[makeCard('green','ban-red')];s.rules=['ban-red'];const html=battle(s,{});const fieldCards=[...html.matchAll(/<button[^>]*data-field="[^"]+"[^>]*>(.*?)<\/button>/g)];assert.equal(fieldCards.length,2);for(const match of fieldCards){assert(!match[1].includes('rule-description'));assert(match[1].includes('color-name'));}assert(html.includes('rule-description'));assert(html.includes('class="rule-color"'));});
+test('all six color words are colored and HTML is escaped',()=>{const html=colorizeRule('<b>赤青緑黄紫桃</b>');assert.equal((html.match(/class="rule-color"/g)||[]).length,6);assert(html.includes('&lt;b&gt;'));assert(!html.includes('<b>'));});
+test('attack waits until placement animation has finished',async()=>{let finishPlacement;const gate=new Promise(resolve=>finishPlacement=resolve);const calls=[];const effects=new BattleEffects({playSE:name=>calls.push(name)});effects.place=async()=>{calls.push('placement-start');await gate;calls.push('placement-end');};effects.attack=async()=>calls.push('role-reveal');const running=effects.run([{type:'place',index:0},{type:'attack',knockout:false}]);assert.deepEqual(calls,['play','placement-start']);finishPlacement();await running;assert.deepEqual(calls,['play','placement-start','placement-end','attack','role-reveal']);});

@@ -1,0 +1,316 @@
+﻿:root{color-scheme:dark;--gold:#c5a76a;--ink:#0d1016;--muted:#9195a2;--line:#bda16b35}
+
+*{box-sizing:border-box}
+
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#252139 0,transparent 60%),#0d1016;color:#eee9df;font:14px/1.6 'Yu Gothic',Meiryo,sans-serif}
+
+button,input,select{font:inherit}
+
+button{cursor:pointer;background:#c5a76a;color:#15141a;border:1px solid var(--gold);padding:10px 20px;transition:.2s}
+
+button:hover:enabled{filter:brightness(1.2);transform:translateY(-1px)}
+
+button:disabled{opacity:.32;cursor:not-allowed}
+
+.quiet{background:transparent;color:var(--gold);border-color:var(--line)}
+
+header{height:76px;display:flex;align-items:center;justify-content:space-between;padding:0 5%;border-bottom:1px solid var(--line)}
+
+a{color:var(--gold);text-decoration:none}
+
+header a{font-family:serif;font-size:23px;letter-spacing:3px}
+
+header span{font:10px sans-serif;letter-spacing:4px;margin-left:20px}
+
+main{max-width:1500px;margin:auto;padding:28px 4%}
+
+h1,h2,h3{font-family:'Yu Mincho',serif;font-weight:500}
+
+h1{font-size:72px;letter-spacing:14px;margin:12px 0}
+
+h2{color:var(--gold);letter-spacing:3px}
+
+p{color:#b4b3bd}
+
+.eyebrow{font-size:11px;letter-spacing:5px;color:var(--gold)}
+
+.hero{text-align:center;min-height:75vh;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+
+.sigil{width:210px;height:210px;border:1px solid #c5a76a55;border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:140px;line-height:1;box-shadow:0 0 80px #ae8bdb12,inset 0 0 50px #c5a76a0c}
+
+.hero .actions{margin-top:28px}
+
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+.subtitle{letter-spacing:5px}
+
+.selection{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+
+.characters{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+
+.character{background:#151721;border:1px solid var(--line);color:#ded9cd;padding:20px 10px;text-align:center}
+
+.character.selected{border-color:var(--gold);background:#c5a76a15;box-shadow:inset 0 0 22px #c5a76a12}
+
+.character strong{display:block;font:44px serif;color:var(--gold)}
+
+.character small{display:block;color:var(--muted)}
+
+.ability-description{min-height:65px}
+
+.board-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+
+.board-heading h2{margin:0}
+
+.badge{color:var(--gold);border:1px solid var(--line);padding:4px 12px;font-size:12px}
+
+.arena{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px}
+
+.duel{min-width:0}
+
+.zone{background:linear-gradient(120deg,#1b1b2866,#11141a);border:1px solid var(--line);padding:18px;position:relative}
+
+.zone+.zone{margin-top:15px}
+
+.profile{display:flex;gap:15px;align-items:center}
+
+.portrait{border:1px solid var(--gold);width:50px;height:59px;border-radius:30px 30px 0 0;display:grid;place-items:center;font:32px serif;color:var(--gold);background:#c5a76a0b}
+
+.profile-info{flex:1}
+
+.profile-info strong{font-size:17px;letter-spacing:2px}
+
+.meter{height:5px;background:#ffffff0b;margin:5px 0;overflow:hidden}
+
+.meter i{height:100%;display:block;background:#9cb8a1;transition:width .4s}
+
+.meter.sp i{background:var(--gold)}
+
+.numbers{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+
+.hand,.field{display:flex;gap:8px;overflow-x:auto;padding:12px 2px;min-height:106px}
+
+.field{min-height:114px;border-top:1px solid #ffffff08}
+
+.field:empty:after{content:'色を紡ぎ、祈りをかたちに。';margin:auto;color:#646572;letter-spacing:3px;font-size:12px}
+
+.card{flex:0 0 86px;min-height:119px;background:linear-gradient(155deg,color-mix(in srgb,var(--card) 16%,#171820),#10121a);border:1px solid color-mix(in srgb,var(--card) 60%,#333);border-radius:5px;padding:8px 6px;color:#eee;text-align:center;position:relative}
+
+.card .symbol{font-size:28px;display:block;line-height:1.4;color:var(--card)}
+
+.card .color-name{font-size:11px;color:var(--card)}
+
+.card .rule-name{display:block;font-size:10px;margin-top:6px;border-top:1px solid #ffffff20;padding-top:5px}
+
+.card.selected{outline:2px solid var(--gold);outline-offset:2px;transform:translateY(-3px)}
+
+.card.highlight{box-shadow:0 0 16px #e5bd6560;border-color:#ffe4a4}
+
+.field .card{flex-basis:62px;min-height:85px;padding:5px}
+
+.back{flex:0 0 39px;height:53px;border:1px solid #c5a76a60;background:repeating-linear-gradient(45deg,#c5a76a09 0 2px,transparent 2px 7px),#171723;display:grid;place-items:center;color:var(--gold);font-size:22px;border-radius:3px}
+
+.cpu-hand{display:flex;gap:5px;margin:14px 0}
+
+.section-label{font-size:10px;letter-spacing:3px;color:var(--muted);display:flex;justify-content:space-between}
+
+.controls{padding:15px 0;display:flex;gap:8px;flex-wrap:wrap}
+
+.controls button{padding:9px 13px}
+
+.panel{border:1px solid var(--line);background:#14151ddd;padding:18px;margin-bottom:15px}
+
+.panel h3{margin:0 0 12px;color:var(--gold);font-size:15px}
+
+.precepts{max-height:285px;overflow:auto}
+
+.precept{padding:10px 0;border-bottom:1px solid #ffffff0a}
+
+.precept strong{font-size:12px;color:#d3c09b}
+
+.precept p{font-size:11px;margin:3px 0}
+
+.counts{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+
+.role-options{display:flex;gap:8px;flex-wrap:wrap}
+
+.role-options button{font-size:12px}
+
+.hint{font-size:12px;color:var(--muted);margin:4px 0 10px;min-height:20px}
+
+.result{padding:60px;text-align:center}
+
+.result h1{font-size:54px}
+
+.stats{display:flex;justify-content:center;gap:40px;margin:35px 0}
+
+.stats strong{display:block;color:var(--gold);font-size:28px}
+
+.stats span{font-size:12px;color:var(--muted)}
+
+dialog{max-width:750px;max-height:85vh;overflow:auto;background:#171923;color:#ddd;border:1px solid var(--gold);padding:30px}
+
+dialog::backdrop{background:#000b;backdrop-filter:blur(5px)}
+
+dialog label{display:block;margin:20px 0}
+
+table{width:100%;border-collapse:collapse;font-size:13px}
+
+td,th{padding:8px;text-align:left;border-bottom:1px solid var(--line)}
+
+select,input[type=number]{background:#20222c;border:1px solid var(--line);padding:7px;color:#eee;max-width:100%}
+
+.debug{border:1px dashed #ae8bdb80;padding:16px;margin-top:20px}
+
+.debug summary{cursor:pointer;color:#ae8bdb}
+
+.debug .row{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+
+.debug pre{max-height:200px;overflow:auto;font-size:11px;white-space:pre-wrap}
+
+.status-effects{font-size:11px;color:#c2a8df}
+
+.ability-target{padding:12px;border:1px solid var(--gold);margin-bottom:10px}
+
+.ability-target select{margin:4px}
+
+.selection-footer{margin:30px;text-align:center}
+
+@media(max-width:1000px){.arena{grid-template-columns:1fr}
+
+.sidebar{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+
+.selection{grid-template-columns:1fr}
+
+h1{font-size:50px}
+
+header span{display:none}
+
+}
+
+@media(prefers-reduced-motion:reduce){*{transition:none!important}
+
+}
+
+
+
+
+/* Three-column sanctuary and readable, colored playing cards. */
+main{max-width:1760px;padding:24px 3%}
+
+
+header span strong{font-weight:700}
+
+
+.arena{grid-template-columns:230px minmax(0,1fr) 180px;gap:20px;align-items:start}
+
+
+.precepts-sidebar,.deck-sidebar{min-width:0}
+
+
+.precepts-sidebar .precepts{max-height:calc(100vh - 260px);overflow-y:auto}
+
+
+.precepts-sidebar .panel{padding:18px}
+
+
+.card,.field .card{flex:0 0 116px;min-height:174px;padding:10px 9px;border:2px solid var(--card);border-radius:8px;background:linear-gradient(145deg,color-mix(in srgb,var(--card) 85%,white),var(--card));color:#171522;box-shadow:inset 0 0 0 3px #ffffff35,0 4px 10px #0005;display:flex;flex-direction:column;align-items:center;text-align:center;white-space:normal}
+
+
+.card .color-name{align-self:flex-start;color:#171522;font-size:12px;font-weight:700}
+
+
+.card .symbol{color:#171522;font-size:34px;line-height:1.1;margin:3px 0 8px}
+
+
+.card .rule-name{display:block;width:100%;font-size:12px;font-weight:700;color:#171522;border-top:1px solid #17152245;padding-top:6px;margin-top:auto}
+
+
+.card .rule-description{display:block;font-size:10px;line-height:1.5;margin-top:5px;text-align:left;color:#171522;overflow-wrap:anywhere}
+
+
+.card.selected{outline:3px solid #fff3cc;outline-offset:3px}
+
+
+.card.highlight{box-shadow:0 0 0 2px #fff1bf,0 0 20px #e5bd6570}
+
+
+.hand,.field{padding:12px 5px 16px;min-height:200px;align-items:stretch}
+
+
+.field:empty{min-height:130px}
+
+
+.cpu-hand{overflow-x:auto;padding-bottom:6px}
+
+
+.back{background:repeating-linear-gradient(45deg,#c5a76a15 0 2px,transparent 2px 7px),#282139;border:2px solid #c5a76a90;border-radius:5px;box-shadow:inset 0 0 0 3px #0d1016}
+
+
+.deck-panel,.discard-panel{text-align:center}
+
+
+.deck-stack{width:108px;height:154px;position:relative;margin:20px auto}
+
+
+.deck-back{position:relative;width:100%;height:100%;border:2px solid var(--gold);border-radius:8px;background:repeating-linear-gradient(45deg,#c5a76a10 0 2px,transparent 2px 8px),#252031;box-shadow:4px 4px 0 #15151f,5px 5px 0 #c5a76a80,8px 8px 0 #15151f,9px 9px 0 #c5a76a60,inset 0 0 0 5px #15151f;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:52px;color:var(--gold)}
+
+
+.deck-back span{font-size:8px;letter-spacing:1px}
+
+
+.deck-count{display:flex;align-items:baseline;justify-content:center;gap:6px;color:var(--gold)}
+
+
+.deck-count strong{font:32px Georgia,serif}
+
+
+.deck-count span,.deck-panel p{font-size:11px}
+
+
+.discard-slot{width:90px;height:112px;border:1px dashed var(--line);border-radius:6px;margin:16px auto;display:grid;place-items:center;font-size:32px;color:#c5a76a66}
+
+
+@media(max-width:1200px){.arena{grid-template-columns:190px minmax(0,1fr) 150px;gap:12px}
+
+.panel{padding:12px}
+
+.zone{padding:14px}
+
+.precepts-sidebar .panel{padding:12px}
+
+}
+
+
+@media(max-width:850px){.arena{grid-template-columns:160px minmax(0,1fr)}
+
+.deck-sidebar{grid-column:1 / -1;display:flex;gap:12px;align-items:start}
+
+.deck-sidebar .panel{flex:1}
+
+.deck-sidebar .actions{flex:1}
+
+.precepts-sidebar .precepts{max-height:600px}
+
+.deck-stack{height:110px;width:80px}
+
+.discard-slot{height:80px}
+
+}
+
+
+@media(max-width:580px){.arena{grid-template-columns:minmax(0,1fr)}
+
+.precepts-sidebar .precepts{max-height:180px}
+
+.deck-sidebar{grid-column:auto;flex-wrap:wrap}
+
+.card,.field .card{flex-basis:110px}
+
+header{padding:0 4%}
+
+header a{font-size:20px}
+
+}
+
+

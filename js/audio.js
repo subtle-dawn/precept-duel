@@ -1,0 +1,19 @@
+// Asset hooks: character portraits use assets/images/{id}.svg; sound effects may be added here.
+export const BGM_TRACKS = {
+ mizumi:'assets/bgm/mizumi.wav',
+ samina:'assets/bgm/samina.wav',
+ hakuto:'assets/bgm/hakuto.wav',
+ hisado:null,
+ maki:'assets/bgm/maki.wav',
+ asin:'assets/bgm/asin.wav'
+};
+export const SE_TRACKS = {restrict:'assets/se/restrict.mp3',draw:'assets/se/draw.mp3',play:'assets/se/play.mp3',attack:'assets/se/attack.mp3',ko:'assets/se/K.O..mp3',damage:'assets/se/damage.mp3',magic:'assets/se/magic.mp3'};
+export class AudioManager {
+ constructor(){this.audio=new Audio();this.audio.loop=true;this.audio.volume=.35;this.audio.addEventListener('error',()=>{});this.effects=new Set();}
+ play(character){this.stop();const track=BGM_TRACKS[character];if(!track){this.audio.removeAttribute('src');return;}this.audio.src=track;this.audio.play().catch(()=>{});}
+ playSE(name){const path=SE_TRACKS[name];if(!path)return;const sound=new Audio(path);sound.volume=this.audio.volume;sound.muted=this.audio.muted;this.effects.add(sound);const release=()=>this.effects.delete(sound);sound.addEventListener('ended',release,{once:true});sound.addEventListener('error',release,{once:true});sound.play().catch(release);}
+ stop(){this.audio.pause();for(const sound of this.effects)sound.pause();this.effects.clear();}
+ stopBGM(){this.audio.pause();}
+ setVolume(value){this.audio.volume=Number(value);for(const sound of this.effects)sound.volume=this.audio.volume;}
+ mute(value){this.audio.muted=value;for(const sound of this.effects)sound.muted=value;}
+}

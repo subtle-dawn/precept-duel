@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createGame,discardField,playCard} from '../js/game.js';
+import {makeCard} from '../js/cards.js';
+import {BattleEffects} from '../js/effects.js';
+import {battle} from '../js/ui.js';
+const colors=['red','blue','red','green','yellow','purple'];
+test('only a full six-card field may discard one card without spending turn',()=>{const s=createGame(),a=s.players[0];a.field=colors.map(c=>makeCard(c));const used=a.field[2];assert(!playCard(s,0,a.hand[0].id,'place'));assert(!discardField(s,1,used.id));assert(!discardField(s,0,'missing'));assert(discardField(s,0,used.id));assert.equal(a.field.length,5);assert(s.discard.includes(used));assert(!a.turn.used);assert.equal(s.active,0);assert(!discardField(s,0,a.field[0].id));assert(playCard(s,0,a.hand[0].id,'place'));});
+test('discard cannot run after game end',()=>{const s=createGame();s.players[0].field=colors.map(c=>makeCard(c));s.winner=1;assert(!discardField(s,0,s.players[0].field[0].id));assert.equal(s.players[0].field.length,6);});
+test('presentation snapshot shows role cards before they are buried',()=>{const s=createGame(),a=s.players[0];a.field=[makeCard('red'),makeCard('red')];a.hand=[makeCard('red')];playCard(s,0,a.hand[0].id,'place');const event=s.events.find(e=>e.type==='attack');assert.equal(a.field.length,0);const html=battle(s,{animating:true,fields:{0:event.field}});assert.equal((html.match(/data-field=/g)||[]).length,3);assert.equal(event.field.length,3);});
+test('placement completes, then role reveal completes, then cards move to grave',async()=>{const calls=[];let completeReveal;const gate=new Promise(resolve=>completeReveal=resolve);const fx=new BattleEffects({playSE(){}});fx.stageField=()=>calls.push('assembled');fx.place=async()=>calls.push('placed');fx.attack=async()=>{calls.push('reveal-start');await gate;calls.push('reveal-end');};fx.bury=async()=>calls.push('grave');const running=fx.run([{type:'place'},{type:'attack'}]);await Promise.resolve();assert(!calls.includes('grave'));completeReveal();await running;assert.deepEqual(calls,['assembled','placed','assembled','reveal-start','reveal-end','grave']);});
