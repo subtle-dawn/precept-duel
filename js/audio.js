@@ -1,4 +1,4 @@
-// Asset hooks: character portraits use assets/images/{id}.svg; sound effects may be added here.
+// Character image paths are configured in characters.js; audio assets are mapped below.
 export const BGM_TRACKS = {
  mizumi:'assets/bgm/mizumi.wav',
  samina:'assets/bgm/samina.wav',

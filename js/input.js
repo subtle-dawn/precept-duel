@@ -1,3 +1,3 @@
-import {CONFIG} from './config.js';
+import {CONFIG} from './config.js?v=20261212-13';
 // Shared destination resolution for mouse drag and tap-to-place controls.
 export function resolveDrop(state,cardId,destination,targetId=null){if(!state||state.winner!==null||state.active!==0)return null;const actor=state.players[0],card=actor.hand.find(c=>c.id===cardId);if(!card||actor.turn.used)return null;if(destination==='rule')return state.rules.includes(card.ruleId)?null:{type:'rule',targetId:null};if(destination==='place')return actor.field.length<CONFIG.maxField?{type:'place',targetId:null}:null;if(destination==='replace'&&actor.field.length===CONFIG.maxField&&actor.field.some(c=>c.id===targetId))return {type:'place',targetId};return null;}

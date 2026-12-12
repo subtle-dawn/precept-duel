@@ -13,9 +13,9 @@ export async function requestLandscapeMode(doc,screen,{standalone=false}={}){
  return result;
 }
 
-export function installOrientation({onChange=()=>{},onReturn=()=>{}}={}){
+export function installOrientation({onChange=()=>{}}={}){
  const prompt=document.createElement('section');prompt.id='orientation-prompt';prompt.hidden=true;prompt.setAttribute('role','status');prompt.setAttribute('aria-live','polite');
- prompt.innerHTML='<div class="rotate-phone" aria-hidden="true">↻</div><h2>端末を横向きにしてください</h2><p>横向きにすると対戦画面が表示されます。</p><div class="orientation-actions"><button data-rotate-retry>横向き表示を試す</button><button class="quiet" data-rotate-title>タイトルへ戻る</button></div>';
+ prompt.innerHTML='<div class="rotate-phone" aria-hidden="true">↻</div><h2>端末を横向きにしてください</h2><p>横向きにすると対戦画面が表示されます。</p><div class="orientation-actions"><button data-rotate-retry>横向き表示を試す</button></div>';
  document.body.append(prompt);
  let active=false,blocked=false,ownsFullscreen=false,ownsLock=false,revision=0;
  const controller={get blocked(){return blocked;},setActive,enter};
@@ -24,7 +24,6 @@ export function installOrientation({onChange=()=>{},onReturn=()=>{}}={}){
  function setActive(value){if(active!==value){active=value;revision++;if(!active)release();}update();}
  async function enter(){if(!active||!isPhoneViewport(window))return false;const current=revision;const result=await requestLandscapeMode(document,screen,{standalone:isStandaloneDisplay(window)});ownsFullscreen||=result.enteredFullscreen;ownsLock||=result.locked;if(current!==revision||!active){release();return false;}update();return result.locked;}
  prompt.querySelector('[data-rotate-retry]').addEventListener('click',()=>{void enter();});
- prompt.querySelector('[data-rotate-title]').addEventListener('click',onReturn);
  window.addEventListener('resize',update);window.addEventListener('orientationchange',update);window.visualViewport?.addEventListener('resize',update);screen.orientation?.addEventListener?.('change',update);document.addEventListener('fullscreenchange',update);document.addEventListener('visibilitychange',update);
  return controller;
 }

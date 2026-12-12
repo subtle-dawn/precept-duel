@@ -1,20 +1,20 @@
-import {installOrientation} from './orientation.js';
-import {installCardInspector} from './card-inspector.js';
-import {resolveDrop} from './input.js';
-import {CONFIG,COLORS} from './config.js';
-import {createGame,playCard,ability,finish,log} from './game.js';
-import {cpuTurn,evaluateActions} from './cpu.js';
-import {makeCard} from './cards.js';
-import {title,selection,battle,result,help} from './ui.js';
-import {AudioManager} from './audio.js';
-import {BattleEffects} from './effects.js';
+import {installOrientation} from './orientation.js?v=20261212-13';
+import {installCardInspector} from './card-inspector.js?v=20261212-13';
+import {resolveDrop} from './input.js?v=20261212-13';
+import {CONFIG,COLORS} from './config.js?v=20261212-13';
+import {createGame,playCard,ability,finish,log} from './game.js?v=20261212-13';
+import {cpuTurn,evaluateActions} from './cpu.js?v=20261212-13';
+import {makeCard} from './cards.js?v=20261212-13';
+import {selection,updateSelection,battle,result,help} from './ui.js?v=20261212-13';
+import {AudioManager} from './audio.js?v=20261212-13';
+import {BattleEffects} from './effects.js?v=20261212-13';
 const app=document.querySelector('#app'),audio=new AudioManager();
 const effects=new BattleEffects(audio);
 let revision=0;
-let screen='title',player='mizumi',cpu='samina',state=null,timer=null;
+let screen='select',player='asin',cpu='asin',state=null,timer=null;
 const view={card:null,role:null,target:null,color:'red',targeting:false,auto:false,debug:new URLSearchParams(location.search).get('debug')==='1',evaluations:[]};
 const inspector=installCardInspector(app,{getCard:id=>state?.players[0].hand.find(card=>card.id===id),getRule:id=>state&&!state.players[0].effects.smoke&&state.rules.includes(id)?id:null,canInspect:()=>screen==='battle'&&state?.active===0&&!view.animating&&!view.auto});
-const orientation=installOrientation({onChange:blocked=>{if(blocked)inspector.close();scheduleCpu();},onReturn:()=>{screen='title';view.auto=false;audio.stop();render();}});
+const orientation=installOrientation({onChange:blocked=>{if(blocked)inspector.close();scheduleCpu();}});
 document.querySelector('#rule-help').innerHTML=help();
 function scheduleCpu(){clearTimeout(timer);timer=null;if(screen==='battle'&&!orientation.blocked&&!view.animating&&(state.active===1||view.auto))timer=setTimeout(()=>{timer=null;view.evaluations=cpuTurn(state,state.active);view.card=null;view.role=null;render();},view.auto?250:CONFIG.cpuDelay);}
 async function render(){
@@ -22,7 +22,8 @@ async function render(){
  const events=screen==='battle'?state.events.splice(0):[];
  view.hands={};for(const event of events)if(event.handBefore&&!view.hands[event.index])view.hands[event.index]=event.handBefore;view.lp={};for(const event of events)if(event.lpBefore!==undefined){const target=event.type==='attack'?1-event.index:event.index;if(view.lp[target]===undefined)view.lp[target]=event.lpBefore;}view.counts=events.find(e=>e.countsBefore)?.countsBefore||null;view.pendingDraws=new Set(events.filter(e=>e.type==='turn'&&e.card).map(e=>e.card.id));view.animating=events.length>0;view.rules=events.find(e=>e.rulesBefore)?.rulesBefore||null;view.fields={};for(const event of events)if(event.field&&!view.fields[event.index])view.fields[event.index]=event.field;
  document.body.classList.toggle('in-battle',screen==='battle');
- const paint=()=>{orientation.setActive(screen==='battle');app.innerHTML=screen==='title'?title():screen==='select'?selection(player,cpu):screen==='result'?result(state):battle(state,view);if(screen==='battle')syncTargets();};
+ document.body.classList.toggle('in-home',screen==='select');
+ const paint=()=>{orientation.setActive(screen==='battle');app.innerHTML=screen==='select'?selection(player,cpu):screen==='result'?result(state):battle(state,view);if(screen==='battle')syncTargets();};
  paint();
  if(events.length)await effects.run(events);
  if(current!==revision)return;
@@ -35,13 +36,13 @@ function start(){state=createGame(player,cpu);screen='battle';orientation.setAct
 function cast(force=false){const a=state.players[state.active];if(a.character==='mizumi'){if(!a.field.length){log(state,'色仕掛けには自分の場のカードが必要です。');return;}if(force){ability(state,state.active,{cardId:a.field[0].id,color:COLORS[(COLORS.findIndex(c=>c.id===a.field[0].color)+1)%6].id},true);}else{view.target=null;view.targeting=true;}}else ability(state,state.active,{},force);}
 
 app.addEventListener('click',e=>{if(view.animating||orientation.blocked)return;const zone=e.target.closest('[data-drop]');if(zone&&!view.targeting&&view.card&&canDrag()){const action=resolveDrop(state,view.card,zone.dataset.drop,zone.dataset.field);if(action&&playCard(state,0,view.card,action.type,action.targetId)){Object.assign(view,{card:null,target:null,targeting:false});render();return;}}const el=e.target.closest('button');if(!el||el.disabled||view.animating)return;
- if(el.dataset.character){if(el.dataset.side==='player')player=el.dataset.character;else cpu=el.dataset.character;render();return;}
+ if(el.dataset.character){if(el.dataset.side==='player')player=el.dataset.character;else cpu=el.dataset.character;updateSelection(app,el.dataset.character,el.dataset.side);return;}
  if(el.dataset.card&&screen==='battle'&&state.active===0&&!view.auto){view.card=view.card===el.dataset.card?null:el.dataset.card;app.querySelectorAll('[data-card]').forEach(card=>{const selected=card.dataset.card===view.card;card.classList.toggle('selected',selected);card.setAttribute('aria-pressed',String(selected));});syncTargets();return;}
  if(el.dataset.field&&screen==='battle'&&state.active===0&&!view.auto&&view.targeting&&state.players[0].field.some(c=>c.id===el.dataset.field)){view.target=view.target===el.dataset.field?null:el.dataset.field;render();return;}
  if(el.dataset.role){view.role=el.dataset.role;render();return;}
  const action=el.dataset.action;
  if(action==='help'){document.querySelector('#rules-dialog').showModal();return;}
- if(action==='title'){screen='title';view.auto=false;audio.stop();render();return;}
+ if(action==='home'){screen='select';view.auto=false;audio.stop();render();return;}
  if(action==='select'){screen='select';render();return;}
  if(action==='start'||action==='reset'){start();return;}
  if(screen!=='battle')return;
@@ -60,7 +61,7 @@ app.addEventListener('click',e=>{if(view.animating||orientation.blocked)return;c
  if(action==='cancel-ability'){if(view.target)view.target=null;else view.targeting=false;}
  }if(view.debug&&state.winner===null)view.evaluations=evaluateActions(state,state.active);render();
 });
-document.querySelector('#brand').addEventListener('click',e=>{e.preventDefault();screen='title';view.auto=false;audio.stop();render();});
+document.querySelector('#brand').addEventListener('click',e=>{e.preventDefault();screen='select';view.auto=false;audio.stop();render();});
 document.querySelector('#settings-open').addEventListener('click',()=>document.querySelector('#settings-dialog').showModal());
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
 document.querySelector('#volume').addEventListener('input',e=>audio.setVolume(e.target.value));
@@ -79,4 +80,4 @@ app.addEventListener('dragend',()=>{draggedCard=null;draggedFrom=null;clearDrop(
 app.addEventListener('drop',e=>{const zone=e.target.closest('[data-drop]');if(!zone)return;e.preventDefault();const valid=validDrop(zone.dataset.drop,zone),id=draggedCard;draggedCard=null;draggedFrom=null;clearDrop();if(valid&&e.dataTransfer.getData('text/plain')===id&&playCard(state,0,id,zone.dataset.drop==='replace'?'place':zone.dataset.drop,zone.dataset.drop==='replace'?zone.dataset.field:null)){Object.assign(view,{card:null,role:null,target:null,targeting:false});render();}});
 
 document.querySelector('#header-help').addEventListener('click',()=>document.querySelector('#rules-dialog').showModal());
-document.querySelector('#header-title').addEventListener('click',()=>{screen='title';view.auto=false;audio.stop();render();});
+document.querySelector('#header-title').addEventListener('click',()=>{screen='select';view.auto=false;audio.stop();render();});
