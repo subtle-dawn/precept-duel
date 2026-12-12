@@ -1,4 +1,11 @@
 button { touch-action:manipulation; }
+#orientation-prompt[hidden] { display:none; }
+#orientation-prompt { position:fixed; inset:0; z-index:200; padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left)); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; background:radial-gradient(ellipse,#2a223b,#0d1016 75%); text-align:center; }
+#orientation-prompt h2 { margin:0; font-size:clamp(22px,6vw,32px); line-height:1.6; }
+#orientation-prompt p { margin:0; font-size:15px; }
+.rotate-phone { width:85px; height:145px; border:3px solid var(--gold); border-radius:14px; display:grid; place-items:center; color:var(--gold); font-size:60px; transform:rotate(-20deg); box-shadow:0 0 25px #c5a76a22; }
+.orientation-actions { display:flex; flex-direction:column; gap:12px; margin-top:12px; }
+.orientation-actions button { min-height:44px; }
 .hand,.cpu-hand,.precepts { -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }
 @media(pointer:coarse) {
  .in-battle .hand { touch-action:pan-x; }
@@ -143,10 +150,36 @@ button { touch-action:manipulation; }
  .in-battle .precepts[data-hidden="false"] { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:minmax(40px,max-content); gap:5px; align-content:start; }
  .in-battle .precepts[data-hidden="false"] .precept { min-width:0; margin:0; padding:5px 3px; overflow-wrap:anywhere; }
 }
+.hand-area { position:relative; min-height:0; min-width:0; }
+.in-battle .hand-area > .hand { height:100%; }
+.in-battle .hand-area .ability-target { position:absolute; inset:0; z-index:5; margin:0; padding:10px; max-height:none; overflow:auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; background:#15151ff5; border:1px solid var(--gold); border-radius:5px; box-shadow:0 0 20px #0008; }
+.ability-target-message { margin:0; color:#f5e5c3; font-size:16px; line-height:1.6; text-align:center; }
+.ability-color-options { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:10px; }
+.ability-color-choice { width:40px; height:40px; min-height:0!important; border:2px solid #fff7; border-radius:50%; padding:0!important; background:var(--choice-color); color:#171522; font-size:14px; font-weight:700; box-shadow:0 2px 8px #0005; }
+.ability-color-choice:focus-visible { outline:3px solid white; outline-offset:3px; }
+.in-battle .hand-area .ability-target > [data-action="cancel-ability"] { min-height:30px; padding:3px 14px; font-size:13px; }
+.in-battle .player-zone .field .card.highlight { box-shadow:0 0 12px #ffe4a6a0,inset 0 0 0 1px #fff1c0; border-color:#ffe4a6; cursor:pointer; }
+.in-battle .player-zone .field .card.selected { outline:3px solid white; outline-offset:-3px; }
+@media(orientation:landscape) and (max-height:600px) and (max-width:1200px) {
+ .in-battle .hand-area .ability-target { padding:6px; gap:6px; }
+ .ability-target-message { font-size:12px; line-height:1.5; }
+ .ability-color-options { gap:6px; }
+ .ability-color-choice { width:30px; height:30px; font-size:12px; }
+ .in-battle .hand-area .ability-target > [data-action="cancel-ability"] { min-height:26px; font-size:11px; }
+}
 @media(pointer:coarse) and (max-width:699px), (orientation:landscape) and (max-height:600px) and (max-width:1200px) {
  .in-battle .precepts[data-hidden="false"] { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:minmax(40px,max-content); gap:5px; align-content:start; }
  .in-battle .precepts[data-hidden="false"] .precept { min-width:0; margin:0; padding:5px 3px; overflow-wrap:anywhere; }
  .in-battle .precepts .precept { min-height:36px; display:flex; align-items:center; justify-content:center; text-align:center; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; touch-action:pan-y; }
  .in-battle .precepts .precept > p { display:none; }
  .in-battle .precepts .precept > strong { font-size:13px; }
+}
+/* One back-face design for deck, opponent hand and draw animation. */
+.in-battle .deck-back,.in-battle .cpu-hand .back,.moving-back { display:flex; flex-direction:column; align-items:center; justify-content:center; border:2px solid var(--gold); border-radius:8px; background:repeating-linear-gradient(45deg,#c5a76a10 0 2px,transparent 2px 8px),#252031; color:var(--gold); }
+.in-battle .cpu-hand .back,.moving-back { box-shadow:inset 0 0 0 5px #15151f; }
+.in-battle .deck-back .card-back-symbol,.in-battle .cpu-hand .card-back-symbol,.moving-back .card-back-symbol { display:block; font-size:clamp(24px,3vw,44px); line-height:1; padding:0; margin:0; background:transparent; border:0; }
+.in-battle .deck-back .card-back-caption,.in-battle .cpu-hand .card-back-caption,.moving-back .card-back-caption { display:block; font-size:7px; letter-spacing:1px; margin-top:8px; padding:0; border:0; background:transparent; color:inherit; white-space:nowrap; }
+@media(orientation:landscape) and (max-height:600px) and (max-width:1200px) {
+ .in-battle .deck-back .card-back-symbol,.in-battle .cpu-hand .card-back-symbol,.moving-back .card-back-symbol { font-size:22px; }
+ .in-battle .deck-back .card-back-caption,.in-battle .cpu-hand .card-back-caption,.moving-back .card-back-caption { display:none; }
 }

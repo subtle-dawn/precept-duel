@@ -87,3 +87,10 @@
 .in-battle [data-drop].drop-available.drop-active { outline:2px solid #ffe4a6; outline-offset:-2px; box-shadow:inset 0 0 24px #e4be7544,0 0 20px #e4be7580; background-color:#c5a76a28; }
 .in-battle .ability-control { grid-column:2; grid-row:1; display:flex; align-items:center; justify-content:flex-end; gap:6px; min-width:0; }
 .ability-active-label { color:#f2cc83; font-size:11px; white-space:nowrap; text-shadow:0 0 8px #e6bc7260; }
+.in-battle .precepts[data-hidden="true"] { overflow:hidden; isolation:isolate; }
+.smoke-veil { position:absolute; inset:0; overflow:hidden; border-radius:5px; background:#171721; pointer-events:none; }
+.smoke-cloud { position:absolute; inset:-35%; display:block; background:radial-gradient(ellipse at 25% 30%,#b9b3c49c,transparent 45%),radial-gradient(ellipse at 75% 65%,#8f899daa,transparent 48%),radial-gradient(ellipse at 30% 90%,#c5becb77,transparent 42%); filter:blur(14px); opacity:.65; animation:smoke-drift 9s ease-in-out infinite alternate; }
+.smoke-cloud-two { background:radial-gradient(ellipse at 65% 20%,#d7d0dc88,transparent 40%),radial-gradient(ellipse at 20% 60%,#7f788fbb,transparent 50%),radial-gradient(ellipse at 80% 85%,#b1a8bb99,transparent 43%); animation-duration:12s; animation-delay:-5s; animation-direction:alternate-reverse; }
+.smoke-cloud-three { inset:-25%; opacity:.5; filter:blur(22px); animation-duration:7s; animation-delay:-3s; mix-blend-mode:screen; }
+@keyframes smoke-drift { 0% { transform:translate(-10%,8%) rotate(-10deg) scale(1); } 50% { transform:translate(8%,-5%) rotate(7deg) scale(1.12); } 100% { transform:translate(-3%,-12%) rotate(-3deg) scale(1.2); } }
+@media(prefers-reduced-motion:reduce) { .smoke-cloud { animation:none; } }

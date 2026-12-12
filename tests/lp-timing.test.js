@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createGame,playCard} from '../js/game.js';
+import {makeCard} from '../js/cards.js';
+import {battle} from '../js/ui.js';
+import {BattleEffects} from '../js/effects.js';
+test('chain snapshots retain each step of defender LP',()=>{const s=createGame(),a=s.players[0];a.field=['red','red','blue','green','blue','red'].map(c=>makeCard(c));a.hand=[makeCard('blue')];playCard(s,0,a.hand[0].id,'place',a.field[3].id);const hits=s.events.filter(e=>e.type==='attack');assert.deepEqual(hits.map(e=>[e.lpBefore,e.lpAfter]),[[100,90],[90,80]]);assert.equal(s.players[1].hp,80);const html=battle(s,{lp:{1:100}});assert(html.includes('data-lp-value="1">100 / 100'));assert(html.includes('data-lp-bar="1" style="width:100%"'));});
+test('penalty snapshots preserve pre-damage LP, including fatal damage',()=>{const s=createGame(),a=s.players[0];a.hp=10;s.rules=['ban-red'];a.hand=[makeCard('red')];playCard(s,0,a.hand[0].id,'place');assert.equal(s.events[0].lpBefore,10);assert.equal(s.events[0].lpAfter,0);assert.equal(s.winner,1);});
+test('both violation and role attacks update LP immediately before damage animation',async()=>{for(const type of ['damage','attack']){const calls=[];let finish;const gate=new Promise(resolve=>finish=resolve);const fx=new BattleEffects({playSE(){}});fx.stageRules=()=>{};fx.stageField=()=>{};fx.highlightRules=async()=>{};fx.attack=async()=>calls.push('role');fx.damage=async()=>{calls.push('damage-start');await gate;calls.push('damage-end');};fx.updateLp=(index,value)=>calls.push(`lp:${index}:${value}`);fx.bury=async()=>calls.push('grave');const task=fx.run([{type,index:0,damage:15,lpBefore:100,lpAfter:85}]);await Promise.resolve();assert(calls.indexOf(`lp:${type==='attack'?1:0}:85`)<calls.indexOf('damage-start')); finish();await task;assert(calls.indexOf(`lp:${type==='attack'?1:0}:85`)<calls.indexOf('damage-end'));}});

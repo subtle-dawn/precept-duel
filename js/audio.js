@@ -3,11 +3,11 @@ export const BGM_TRACKS = {
  mizumi:'assets/bgm/mizumi.wav',
  samina:'assets/bgm/samina.wav',
  hakuto:'assets/bgm/hakuto.wav',
- hisado:null,
+ hisado:'assets/bgm/hisado.wav',
  maki:'assets/bgm/maki.wav',
  asin:'assets/bgm/asin.wav'
 };
-export const SE_TRACKS = {restrict:'assets/se/restrict.mp3',draw:'assets/se/draw.mp3',play:'assets/se/play.mp3',attack:'assets/se/attack.mp3',ko:'assets/se/K.O..mp3',damage:'assets/se/damage.mp3',magic:'assets/se/magic.mp3'};
+export const SE_TRACKS = {restrict:'assets/se/restrict.mp3',draw:'assets/se/draw.mp3',play:'assets/se/play.mp3',attack:'assets/se/attack.mp3',ko:'assets/se/K.O..mp3',damage:'assets/se/damage.mp3',magic:'assets/se/magic.mp3',fire:'assets/se/fire.mp3'};
 export class AudioManager {
  constructor(){this.audio=new Audio();this.audio.loop=true;this.audio.volume=.35;this.audio.addEventListener('error',()=>{});this.effects=new Set();}
  play(character){this.stop();const track=BGM_TRACKS[character];if(!track){this.audio.removeAttribute('src');return;}this.audio.src=track;this.audio.play().catch(()=>{});}
