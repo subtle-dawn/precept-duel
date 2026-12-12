@@ -1,8 +1,8 @@
-import {CONFIG} from './config.js?v=20261212-13';
-import {createDeck,draw} from './cards.js?v=20261212-13';
-import {findRoles} from './roles.js?v=20261212-13';
-import {violations,ruleById} from './rules.js?v=20261212-13';
-import {applyAbility,character} from './characters.js?v=20261212-13';
+import {CONFIG} from './config.js?v=20261212-15';
+import {createDeck,draw} from './cards.js?v=20261212-15';
+import {findRoles} from './roles.js?v=20261212-15';
+import {violations,ruleById} from './rules.js?v=20261212-15';
+import {applyAbility,character} from './characters.js?v=20261212-15';
 const pileCounts=s=>({deck:s.deck.length,discard:s.discard.length});
 const turnRecord=()=>({used:false,attacked:false,addedRule:false,violations:0});
 export function createGame(player='mizumi',cpu='samina'){const state={players:[player,cpu].map(id=>({character:id,hp:CONFIG.hp,sp:0,hand:[],field:[],effects:{judgment:0,smoke:0,immunity:0,power:false},previous:turnRecord(),turn:turnRecord(),stats:{damage:0,roles:0,violations:0}})),deck:createDeck(),discard:[],rules:[],ruleCards:{},events:[],active:0,turn:1,winner:null,log:[]};for(const a of state.players)for(let i=0;i<CONFIG.hand;i++)draw(state,a);log(state,'聖堂の扉が開く。あなたのターン。');return state;}

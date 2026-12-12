@@ -1,13 +1,13 @@
-import {installOrientation} from './orientation.js?v=20261212-13';
-import {installCardInspector} from './card-inspector.js?v=20261212-13';
-import {resolveDrop} from './input.js?v=20261212-13';
-import {CONFIG,COLORS} from './config.js?v=20261212-13';
-import {createGame,playCard,ability,finish,log} from './game.js?v=20261212-13';
-import {cpuTurn,evaluateActions} from './cpu.js?v=20261212-13';
-import {makeCard} from './cards.js?v=20261212-13';
-import {selection,updateSelection,battle,result,help} from './ui.js?v=20261212-13';
-import {AudioManager} from './audio.js?v=20261212-13';
-import {BattleEffects} from './effects.js?v=20261212-13';
+import {installOrientation} from './orientation.js?v=20261212-15';
+import {installCardInspector} from './card-inspector.js?v=20261212-15';
+import {resolveDrop} from './input.js?v=20261212-15';
+import {CONFIG,COLORS} from './config.js?v=20261212-15';
+import {createGame,playCard,ability,finish,log} from './game.js?v=20261212-15';
+import {cpuTurn,evaluateActions} from './cpu.js?v=20261212-15';
+import {makeCard} from './cards.js?v=20261212-15';
+import {selection,updateSelection,battle,result,help} from './ui.js?v=20261212-15';
+import {AudioManager} from './audio.js?v=20261212-15';
+import {BattleEffects} from './effects.js?v=20261212-15';
 const app=document.querySelector('#app'),audio=new AudioManager();
 const effects=new BattleEffects(audio);
 let revision=0;
@@ -23,7 +23,7 @@ async function render(){
  view.hands={};for(const event of events)if(event.handBefore&&!view.hands[event.index])view.hands[event.index]=event.handBefore;view.lp={};for(const event of events)if(event.lpBefore!==undefined){const target=event.type==='attack'?1-event.index:event.index;if(view.lp[target]===undefined)view.lp[target]=event.lpBefore;}view.counts=events.find(e=>e.countsBefore)?.countsBefore||null;view.pendingDraws=new Set(events.filter(e=>e.type==='turn'&&e.card).map(e=>e.card.id));view.animating=events.length>0;view.rules=events.find(e=>e.rulesBefore)?.rulesBefore||null;view.fields={};for(const event of events)if(event.field&&!view.fields[event.index])view.fields[event.index]=event.field;
  document.body.classList.toggle('in-battle',screen==='battle');
  document.body.classList.toggle('in-home',screen==='select');
- const paint=()=>{orientation.setActive(screen==='battle');app.innerHTML=screen==='select'?selection(player,cpu):screen==='result'?result(state):battle(state,view);if(screen==='battle')syncTargets();};
+ const paint=()=>{document.body.classList.toggle('in-result',screen==='result');orientation.setActive(screen==='battle');app.innerHTML=screen==='select'?selection(player,cpu):screen==='result'?result(state):battle(state,view);if(screen==='battle')syncTargets();};
  paint();
  if(events.length)await effects.run(events);
  if(current!==revision)return;
@@ -73,7 +73,7 @@ function canDrag(){return !view.targeting&&!orientation.blocked&&screen==='battl
 function validDrop(type,zone){return canDrag()&&!!resolveDrop(state,draggedCard||view.card,type,zone?.dataset.field);}
 function syncTargets(){if(screen!=='battle')return;app.querySelectorAll('[data-drop]').forEach(zone=>zone.classList.toggle('drop-available',validDrop(zone.dataset.drop,zone)));}
 function clearDrop(){app.querySelectorAll('.drop-active,.drop-available,.dragging').forEach(el=>el.classList.remove('drop-active','drop-available','dragging'));}
-app.addEventListener('dragstart',e=>{const card=e.target.closest('[data-card]');if(!card||!canDrag()){e.preventDefault();return;}draggedFrom='hand';draggedCard=card.dataset.card;e.dataTransfer.setData('text/plain',draggedCard);e.dataTransfer.effectAllowed='move';card.classList.add('dragging');app.querySelectorAll('[data-drop]').forEach(zone=>zone.classList.toggle('drop-available',validDrop(zone.dataset.drop,zone)));});
+app.addEventListener('dragstart',e=>{if(e.defaultPrevented)return;const card=e.target.closest('[data-card]');if(!card||!canDrag()){e.preventDefault();return;}draggedFrom='hand';draggedCard=card.dataset.card;e.dataTransfer.setData('text/plain',draggedCard);e.dataTransfer.effectAllowed='move';card.classList.add('dragging');app.querySelectorAll('[data-drop]').forEach(zone=>zone.classList.toggle('drop-available',validDrop(zone.dataset.drop,zone)));});
 app.addEventListener('dragover',e=>{const zone=e.target.closest('[data-drop]');if(zone&&validDrop(zone.dataset.drop,zone)){e.preventDefault();e.dataTransfer.dropEffect='move';zone.classList.add('drop-active');}});
 app.addEventListener('dragleave',e=>{const zone=e.target.closest('[data-drop]');if(zone&&!zone.contains(e.relatedTarget))zone.classList.remove('drop-active');});
 app.addEventListener('dragend',()=>{draggedCard=null;draggedFrom=null;clearDrop();syncTargets();});

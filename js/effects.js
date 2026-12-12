@@ -1,8 +1,8 @@
-import {cloneRenderedCard} from './card-appearance.js?v=20261212-13';
-﻿import {cardView,preceptView,cardBackContent} from './ui.js?v=20261212-13';
-import {colorizeRule} from './text.js?v=20261212-13';
-import {COLORS,CONFIG} from './config.js?v=20261212-13';
-import {ruleById} from './rules.js?v=20261212-13';
+import {cloneRenderedCard} from './card-appearance.js?v=20261212-15';
+﻿import {cardView,preceptView,cardBackContent} from './ui.js?v=20261212-15';
+import {colorizeRule} from './text.js?v=20261212-15';
+import {COLORS,CONFIG} from './config.js?v=20261212-15';
+import {ruleById} from './rules.js?v=20261212-15';
 
 // Consume presentation events without changing game state or parsing log text.
 export class BattleEffects {

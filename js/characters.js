@@ -1,4 +1,4 @@
-import { CONFIG,COLORS } from './config.js?v=20261212-13';
+import { CONFIG,COLORS } from './config.js?v=20261212-15';
 export const CHARACTERS = [
  {id:'asin',image:'assets/images/temporary/asin.png',mark:'惡',name:'アシン',ability:'免罪',description:'自分の次の3ターン、違反ダメージを無効化する。',weights:{role:1,future:1,rule:1}},
  {id:'maki',image:'assets/images/temporary/maki.png',mark:'魔',name:'マキ',ability:'怪力',description:'次の役による攻撃ダメージを2倍にする。',weights:{role:1.6,future:1.15}},

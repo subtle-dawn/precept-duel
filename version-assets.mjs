@@ -1,5 +1,5 @@
 import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
-const version='20261212-13';
+const version='20261212-15';
 for(const name of readdirSync('js').filter(name=>name.endsWith('.js'))){
  const path=`js/${name}`,source=readFileSync(path,'utf8');
  const updated=source.replace(/(['"])(\.\/[^'"?]+\.js)(?:\?v=[^'"]*)?\1/g,(_,quote,path)=>`${quote}${path}?v=${version}${quote}`);

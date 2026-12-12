@@ -19,5 +19,5 @@ if(typeof window!=='undefined'){
  document.documentElement.classList.toggle('iphone-chrome',isIPhoneChrome(window.navigator.userAgent));
  window.addEventListener('error',event=>showStartupError(event.error||event.message));
  window.addEventListener('unhandledrejection',event=>showStartupError(event.reason));
- import('./main.js?v=20261212-13').catch(showStartupError);
+ import('./main.js?v=20261212-15').catch(showStartupError);
 }
