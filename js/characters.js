@@ -1,7 +1,7 @@
-import { CONFIG,COLORS } from './config.js?v=20261215-12';
+import { CONFIG,COLORS } from './config.js?v=20261215-21';
 export const CHARACTERS = [
  {id:'asin',image:'assets/images/temporary/asin.png',mark:'惡',name:'アシン',ability:'免罪',description:'自分の次の3ターン、違反ダメージを無効化する。',weights:{role:1,future:1,rule:1}},
- {id:'maki',image:'assets/images/temporary/maki.png',mark:'魔',name:'マキ',ability:'怪力',description:'次の役による攻撃ダメージを2倍にする。',weights:{role:1.6,future:1.15}},
+ {id:'maki',image:'assets/images/temporary/maki.png',mark:'魔',name:'マキ',ability:'怪力',description:`次の役による攻撃ダメージを＋${CONFIG.powerBonus}する。`,weights:{role:1.6,future:1.15}},
  {id:'hisado',image:'assets/images/temporary/hisado.png',mark:'煙',name:'ヒサド',ability:'煙幕',description:'相手の次の3ターン、戒律一覧を隠す。',weights:{rule:1.4}},
  {id:'mizumi',image:'assets/images/temporary/mizumi.png',mark:'淫',name:'ミズミ',ability:'色仕掛け',description:'自分の場の1枚を好きな色へ変更する。',weights:{role:1.35,future:1.3,rule:.7}},
  {id:'hakuto',image:'assets/images/temporary/hakuto.png',mark:'酔',name:'ハクト',ability:'酩酊',description:'相手の手札の色をランダムに変える。',weights:{random:9}},

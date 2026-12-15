@@ -1,8 +1,8 @@
-import {CONFIG,COLORS} from './config.js?v=20261215-12';
-import {findRoles} from './roles.js?v=20261215-12';
-import {violations,ruleById} from './rules.js?v=20261215-12';
-import {character} from './characters.js?v=20261215-12';
-import {playCard,ability,endTurn} from './game.js?v=20261215-12';
+import {CONFIG,COLORS} from './config.js?v=20261215-21';
+import {findRoles} from './roles.js?v=20261215-21';
+import {violations,ruleById} from './rules.js?v=20261215-21';
+import {character} from './characters.js?v=20261215-21';
+import {playCard,ability,endTurn} from './game.js?v=20261215-21';
 function cost(s,a,type,card,active,position){return a.effects.immunity?0:violations(s,a,type,card,active,position).length*CONFIG.penalty*(a.effects.judgment?2:1);}
 export function evaluateActions(s,index,random=Math.random){
  const a=s.players[index],b=s.players[1-index],w={role:1,future:1,rule:1,random:0,...character(a.character).weights};
@@ -21,7 +21,7 @@ export function evaluateActions(s,index,random=Math.random){
      const role=findRoles(simulated).sort((x,y)=>y.damage-x.damage||x.start-y.start)[0];if(!role)break;
      const attackCost=cost(s,a,'attack',undefined,known);remainingLP-=attackCost;best-=attackCost;
      if(remainingLP<=0){best-=10000;break;}
-     const damage=role.damage*(a.effects.power&&hit===0?2:1);hit++;targetLP-=damage;best+=damage*w.role;
+     const damage=role.damage+(a.effects.power&&hit===0?CONFIG.powerBonus:0);hit++;targetLP-=damage;best+=damage*w.role;
      simulated.splice(role.start,role.length);
      if(targetLP<=0){best+=5000;break;}
     }

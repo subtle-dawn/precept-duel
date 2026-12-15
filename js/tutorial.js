@@ -1,6 +1,6 @@
-import {CONFIG} from './config.js?v=20261215-12';
-import {playCard} from './game.js?v=20261215-12';
-import {parseScenario} from './scenario.js?v=20261215-12';
+import {CONFIG} from './config.js?v=20261215-21';
+import {playCard} from './game.js?v=20261215-21';
+import {parseScenario} from './scenario.js?v=20261215-21';
 
 export const TUTORIAL_PATH='scenario/00_チュートリアル/';
 export function parseDialogue(source){return source.split(/\r?\n/).map(line=>line.trim()).filter(Boolean).flatMap(line=>{
@@ -35,6 +35,8 @@ export function tutorialSteps(lines){
   speech('役が完成すると'),speech('ん？　LP'),speech('ふむふむ、'),speech('100ポイントで'),speech('私のアビリティは'),
   action('ability','APを100にしました。免罪のアビリティボタンを押してください。','ability'),
   speech('おお、３ターン'),speech('これなら'),speech('それでは、実践練習'),
+  speech('……おっと、難易度設定'),
+  {action:'difficulty',text:'難易度を選んで「これで対戦する」を押してください。'},
   {action:'free',text:'ここからは自由に決闘してください。'}
  ];
 }

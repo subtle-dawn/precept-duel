@@ -3,13 +3,19 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {loadTutorial,parseDialogue,TutorialGuide,TUTORIAL_PATH,tutorialOutcome} from '../js/tutorial.js';
 import {createGame,playCard,ability} from '../js/game.js';
+import {applyDifficulty} from '../js/difficulty.js';
 import {homeMenu,storySelection,dialogueView,scenarioArt} from '../js/menu.js';
 
 const load=()=>loadTutorial(async path=>({ok:true,text:async()=>readFileSync(path,'utf8')}));
 test('scenario loader reads the three supplied UTF-8 files and separates stage directions',async()=>{
  const content=await load();
- assert.equal(content.opening.length,4);assert.equal(content.ending.length,2);
- assert.equal(content.lesson.length,19);
+ assert.equal(content.opening.length,10);assert.equal(content.ending.length,2);
+ assert.deepEqual(content.opening.slice(0,6).map(line=>line.background),['earth','earth','outsideChurch','outsideChurch','outsideChurch','outsideChurch']);
+ assert(content.opening.slice(0,6).every(line=>line.kind==='narration'));
+ assert(content.opening.slice(6).every(line=>line.background==='church'&&line.speaker==='惡'));
+ const openingHtml=dialogueView(content.opening[0],0,content.opening.length,{lines:content.opening,cast:['asin']});
+ assert(openingHtml.includes('earth.png'));assert(!openingHtml.includes('class="demo-actor'));
+ assert.equal(content.lesson.length,20);
  assert.deepEqual(parseDialogue('惡「ん？」はてな\nフィールドを押す'),[{speaker:'惡',text:'ん？',expression:'はてな'}]);
  assert.equal(content.ending[1].text,'それではうちの部下たちにもやり方を教えてあげましょう');
  assert.equal(content.ending[1].expression,'にっこり');
@@ -33,6 +39,7 @@ test('guided tutorial reaches free play using real card, role, turn and ability 
    else if(action==='select'){assert(guide.canSelect(state,card.id));assert(!guide.canSelect(state,a.hand[1].id));guide.advance(action);}
    else if(action==='inspect'){assert(guide.canInspect(state,card.id,'card'));assert(!guide.canInspect(state,a.hand[1].id,'card'));inspectCount++;guide.advance(action);}
    else if(action==='ability'){assert.equal(a.sp,100);assert(ability(state,0));assert.equal(a.sp,0);assert(a.effects.immunity>0);guide.advance(action);}
+   else if(action==='difficulty'){applyDifficulty(state,{reduceRules:true,warnViolations:true});guide.advance(action);assert.equal(state.difficulty.reduceRules,true);}
    else {
     const type=action==='rule'?'rule':'place',target=action==='replace'?a.field[5].id:null;
     assert(guide.canPlay(state,card.id,type,target));

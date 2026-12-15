@@ -11,9 +11,11 @@
 .in-home .selection-footer { display:flex; align-items:center; justify-content:center; gap:8px; }
 .in-home .selection-footer > button { min-width:0; }
 .story-pending { margin:0; font-size:13px; color:var(--muted); }
+.story-description { margin:8px 0 14px; font-size:clamp(13px,1.3vw,18px); line-height:1.8; text-align:left; }
 .mode-message { align-self:center; justify-self:center; text-align:center; }
 .mode-message button { margin:8px; }
-.scenario-demo { height:100%; min-height:0; display:grid; grid-template-rows:minmax(0,1fr) auto; width:min(100%,1100px); margin:auto; }
+.scenario-demo { position:relative; height:100%; min-height:0; display:grid; grid-template-rows:minmax(0,1fr) auto; width:min(100%,1100px); margin:auto; }
+.demo-skip { position:absolute; top:10px; right:10px; z-index:2; padding:6px 16px; color:#ffe7b7; background:#10121ae8; border-color:var(--gold); }
 .in-demo #app { max-width:none; }
 .in-demo .scenario-demo { width:100%; background-size:cover; background-position:center; }
 .with-scenario-background #app { background:linear-gradient(#0d101655,#0d101655),url('../assets/images/background/in_church.png') center/cover; }
@@ -34,6 +36,7 @@ rt { font-size:.5em; font-style:normal; }
 .demo-stage img { display:block; height:100%; max-width:100%; object-fit:contain; }
 .demo-dialogue { padding:clamp(10px,2dvh,24px); border:1px solid var(--gold); background:#171923ed; }
 .demo-speaker { font-size:clamp(18px,3dvh,26px); color:var(--gold); }
+.demo-speaker:empty { display:none; }
 .demo-dialogue p { margin:6px 0 10px; font-size:clamp(15px,2.5dvh,24px); line-height:1.65; }
 .demo-controls { display:flex; justify-content:space-between; align-items:center; gap:12px; }
 .demo-controls small { color:var(--muted); }
@@ -56,6 +59,21 @@ rt { font-size:.5em; font-style:normal; }
 .orientation-blocked .tutorial-hints { display:none; }
 .card-inspector [data-tutorial-hint]::before { content:attr(data-tutorial-hint); position:absolute; left:50%; top:-6px; transform:translate(-50%,-100%); padding:2px 6px; color:#ffe0a0; background:#171923; border:1px solid var(--gold); font-size:13px; white-space:nowrap; pointer-events:none; }
 .tutorial-inspector-note { color:var(--gold); font-size:17px; margin:8px 0 20px; }
+.difficulty-dialog { width:min(540px,92vw); max-height:calc(100dvh - 24px); padding:20px; }
+.difficulty-dialog h2 { margin:0 0 14px; font-size:24px; }
+.difficulty-options { display:flex; flex-direction:column; gap:12px; }
+.difficulty-dialog label { display:flex; align-items:center; gap:10px; margin:0; font-size:17px; }
+.difficulty-dialog input { width:20px; height:20px; flex-shrink:0; accent-color:var(--gold); }
+.difficulty-dialog p { margin:12px 0; font-size:12px; color:var(--muted); }
+.difficulty-dialog > button { display:block; margin-left:auto; }
+.in-battle .drop-violation { outline:3px solid #ff4658!important; outline-offset:-3px; border-color:#ff4658!important; box-shadow:inset 0 0 18px #ff465533,0 0 14px #ff465577!important; }
+.in-battle .drop-violation.drop-active { background-color:#ff46552b!important; }
+@media (orientation:landscape) and (max-height:600px) {
+ .difficulty-dialog { padding:12px 18px; }
+ .difficulty-dialog h2 { margin-bottom:8px; font-size:20px; }
+ .difficulty-dialog label { font-size:15px; }
+ .difficulty-dialog > button { padding:5px 16px; }
+}
 @media (max-width:600px) and (orientation:portrait) {
  .mode-buttons { width:min(100%,360px); flex-direction:column; }
  .mode-buttons > button { padding:8px; }

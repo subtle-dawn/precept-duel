@@ -1,14 +1,19 @@
-export const SCENE_BACKGROUNDS={church:'assets/images/background/in_church.png'};
+export const SCENE_BACKGROUNDS={church:'assets/images/background/in_church.png',earth:'assets/images/background/earth.png',outsideChurch:'assets/images/background/outside_church.png'};
+export const canContinueScenario=(mode,winner)=>['tutorial','story'].includes(mode)&&winner===0;
 export function parseScenario(source){
  let background='church';const lines=[];
  for(const raw of source.split(/\r?\n/)){
   const text=raw.trim();if(!text)continue;
   if(text==='教会内'){background='church';continue;}
+  if(text.startsWith('地球が中央の縦線を隔てて')){background='earth';continue;}
+  if(text==='惡の教会の外観'){background='outsideChurch';continue;}
+  if(text.endsWith('画面に戻る'))continue;
   const speech=text.match(/^([惡魔煙淫酔蔑])「(.*)」(.*)$/);
   const thought=text.match(/^([惡魔煙淫酔蔑])（(.*)）(.*)$/);
   const match=speech||thought;
   if(match)lines.push({speaker:match[1],text:match[2],expression:match[3].trim(),kind:thought?'thought':'speech',background});
   else if(text==='ガッ')lines.push({speaker:'',text,expression:'',kind:'sound',background});
+  else lines.push({speaker:'',text,expression:'',kind:'narration',background});
  }
  return lines;
 }

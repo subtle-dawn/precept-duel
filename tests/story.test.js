@@ -2,9 +2,22 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {loadStory,canStartStory} from '../js/story.js';
-import {parseScenario,SCENE_BACKGROUNDS} from '../js/scenario.js';
+import {parseScenario,SCENE_BACKGROUNDS,canContinueScenario} from '../js/scenario.js';
+import {result} from '../js/ui.js';
+import {createGame} from '../js/game.js';
 import {renderRuby} from '../js/text.js';
 import {dialogueView,storySelection,scenarioArt,speakerMarkup,updateStoryAvailability} from '../js/menu.js';
+
+test('scenario victories offer rematch and explicit progression, but losses and free matches do not',()=>{
+ const state=createGame();
+ for(const mode of ['tutorial','story','free'])for(const winner of [0,1,'draw']){
+  state.winner=winner;const html=result(state,mode),next=winner===0&&mode!=='free';
+  assert(html.includes('再戦する'));
+  assert.equal(html.includes('data-action="result-next"'),next);
+  assert.equal(html.includes('data-action="home"'),!next);
+  assert.equal(canContinueScenario(mode,winner),next);
+ }
+});
 
 test('supplied Asin vs Maki story retains background, internal thoughts, sound and every spoken line',async()=>{
  const chapter=await loadStory('asin',async path=>({ok:true,text:async()=>readFileSync(path,'utf8')}));
