@@ -1,31 +1,38 @@
-import {canContinueScenario} from './scenario.js?v=20261220-12';
-import {DEFAULT_DIFFICULTY,applyDifficulty,actionWarnings,installDifficultyPicker} from './difficulty.js?v=20261220-12';
-import {ruleLimit} from './rules.js?v=20261220-12';
-import {loadStory} from './story.js?v=20261220-12';
-import {renderRuby} from './text.js?v=20261220-12';
-import {loadTutorial,TutorialGuide} from './tutorial.js?v=20261220-12';
-import {installTutorialHints} from './tutorial-hints.js?v=20261220-12';
-import {homeMenu,storySelection,dialogueView,tutorialPanel,markTutorial,updateStoryAvailability} from './menu.js?v=20261220-12';
-import {installOrientation} from './orientation.js?v=20261220-12';
-import {installCardInspector} from './card-inspector.js?v=20261220-12';
-import {resolveDrop} from './input.js?v=20261220-12';
-import {CONFIG,COLORS} from './config.js?v=20261220-12';
-import {createGame,playCard,ability,finish,log} from './game.js?v=20261220-12';
-import {cpuTurn,evaluateActions} from './cpu.js?v=20261220-12';
-import {makeCard} from './cards.js?v=20261220-12';
-import {selection,updateSelection,battle,result,help} from './ui.js?v=20261220-12';
-import {AudioManager} from './audio.js?v=20261220-12';
-import {BattleEffects,initialFields} from './effects.js?v=20261220-12';
+import {DEFAULT_FREE_OPTIONS,freeOptionsView,applyFreeOptions,normalizeFreeOptions} from './free-options.js?v=20261220-25';
+import {SCENE_BACKGROUNDS} from './scenario.js?v=20261220-25';
+import {storyOpponents,readProgress,unlockedOpponent,clearStory,canStartStory} from './story.js?v=20261220-25';
+import {canContinueScenario} from './scenario.js?v=20261220-25';
+import {DEFAULT_DIFFICULTY,applyDifficulty,actionWarnings,installDifficultyPicker} from './difficulty.js?v=20261220-25';
+import {ruleLimit} from './rules.js?v=20261220-25';
+import {loadStory} from './story.js?v=20261220-25';
+import {renderRuby} from './text.js?v=20261220-25';
+import {loadTutorial,TutorialGuide} from './tutorial.js?v=20261220-25';
+import {installTutorialHints} from './tutorial-hints.js?v=20261220-25';
+import {homeMenu,storySelection,dialogueView,tutorialPanel,markTutorial,updateStoryAvailability,opponentList,storyOpponentScreen} from './menu.js?v=20261220-25';
+import {installOrientation} from './orientation.js?v=20261220-25';
+import {installCardInspector} from './card-inspector.js?v=20261220-25';
+import {resolveDrop} from './input.js?v=20261220-25';
+import {CONFIG,COLORS} from './config.js?v=20261220-25';
+import {createGame,playCard,ability,finish,log} from './game.js?v=20261220-25';
+import {cpuTurn,evaluateActions} from './cpu.js?v=20261220-25';
+import {makeCard} from './cards.js?v=20261220-25';
+import {selection,updateSelection,battle,result,help} from './ui.js?v=20261220-25';
+import {AudioManager} from './audio.js?v=20261220-25';
+import {BattleEffects,initialFields} from './effects.js?v=20261220-25';
 const app=document.querySelector('#app'),audio=new AudioManager();
 const effects=new BattleEffects(audio);
 const tutorialHints=installTutorialHints();
-let revision=0;
+let revision=0;let freeOptions={...DEFAULT_FREE_OPTIONS};
+const storyProgress=readProgress();let storyOpponent='maki';
+function syncStoryList(){const area=app.querySelector('.story-match-selection');if(!area)return;area.querySelector('.story-opponents-slot').innerHTML=opponentList(storyPlayer,storyProgress,storyOpponent);const button=area.querySelector('[data-action="story-start"]');button.disabled=!unlockedOpponent(storyPlayer,storyOpponent,storyProgress)||!canStartStory(storyPlayer,storyOpponent);const status=area.querySelector('.story-pending');if(status)status.textContent=button.disabled?'対戦相手を選択してください。未配信のシナリオは準備中です。':'選択した相手とのストーリーを始めます。';}
+
 let screen='home',player='asin',cpu='asin',storyPlayer='asin',state=null,timer=null;
 let mode='free',tutorial=null,tutorialContent=null,demoLines=[],demoIndex=0,demoEnding=false,loadError='',navigation=0,storyContent=null;
 const view={difficulty:{...DEFAULT_DIFFICULTY},difficultyPending:false,card:null,role:null,target:null,color:'red',targeting:false,auto:false,debug:new URLSearchParams(location.search).get('debug')==='1',evaluations:[]};
 const difficultyPicker=installDifficultyPicker(settings=>{if(screen!=='battle')return;applyDifficulty(state,settings);view.difficulty={...settings};view.difficultyPending=false;tutorial?.advance('difficulty');render();});
 const inspector=installCardInspector(app,{getCard:id=>(!tutorial||tutorial.canInspect(state,id,'card'))?state?.players[0].hand.find(card=>card.id===id):null,getRule:id=>(!tutorial||tutorial.free)&&state&&!state.players[0].effects.smoke&&state.rules.includes(id)?id:null,canInspect:()=>!view.difficultyPending&&screen==='battle'&&state?.active===0&&!view.animating&&!view.auto,onOpen:(card,kind,dialog)=>{if(tutorial?.advance('inspect')){const note=document.createElement('p');note.className='tutorial-inspector-note';note.innerHTML=renderRuby(tutorial.step.text);dialog.querySelector('button').before(note);dialog.querySelector('button').setAttribute('data-tutorial-hint','▼押す');}},onClose:()=>{if(tutorial?.advance('close'))render();}});
-const orientation=installOrientation({onChange:blocked=>{if(blocked)inspector.close(true);scheduleCpu();}});
+const orientation=installOrientation({onChange:blocked=>{if(blocked)inspector.close(true);syncDifficulty(blocked);scheduleCpu();}});
+function syncDifficulty(blocked=orientation.blocked){difficultyPicker.sync(screen==='battle'&&view.difficultyPending&&!blocked&&!view.animating,view.difficulty);}
 document.querySelector('#rule-help').innerHTML=help();
 function scheduleCpu(){clearTimeout(timer);timer=null;if(screen==='battle'&&!view.difficultyPending&&!orientation.blocked&&!view.animating&&(state.active===1||view.auto))timer=setTimeout(()=>{timer=null;view.evaluations=tutorial&&!tutorial.free?(tutorial.cpuTurn(state),[]):cpuTurn(state,state.active);view.card=null;view.role=null;render();},view.auto?250:CONFIG.cpuDelay);}
 async function render(){
@@ -37,29 +44,31 @@ async function render(){
   document.body.classList.toggle('in-result',screen==='result');
   document.body.classList.toggle('in-battle',screen==='battle');
   document.body.classList.toggle('in-home',!['battle','result'].includes(screen));
-  document.body.classList.toggle('in-menu',screen==='home');
-  document.body.classList.toggle('in-story',screen==='story');
+  document.body.classList.toggle('in-menu',['home','free-options'].includes(screen));
+  document.body.classList.toggle('in-story',['story','story-opponents'].includes(screen));
   document.body.classList.toggle('in-demo',screen==='demo');
-  document.body.classList.toggle('with-scenario-background',screen==='battle'&&['tutorial','story'].includes(mode));
-  app.setAttribute('aria-label',({home:'ホーム',select:'フリー対戦 キャラクター選択',story:'ストーリー キャラクター選択',demo:'シナリオ',battle:mode==='tutorial'?'チュートリアル対戦':mode==='story'?'ストーリー対戦':'フリー対戦',result:'リザルト'})[screen]||'シナリオ読み込み');
+  document.body.classList.toggle('with-scenario-background',screen==='battle'&&(['tutorial','story'].includes(mode)||mode==='free'&&freeOptions.background!=='none'));
+  app.setAttribute('aria-label',({home:'ホーム',select:'フリー対戦 キャラクター選択',story:'ストーリー キャラクター選択','story-opponents':'ストーリー 対戦相手選択',demo:'シナリオ',battle:mode==='tutorial'?'チュートリアル対戦':mode==='story'?'ストーリー対戦':'フリー対戦',result:'リザルト'})[screen]||'シナリオ読み込み');
   orientation.setActive(screen==='battle');
+  app.style.backgroundImage=screen==='battle'&&mode==='free'&&freeOptions.background!=='none'?"linear-gradient(#0d101655,#0d101655),url('"+SCENE_BACKGROUNDS[freeOptions.background]+"')":'';
   if(screen==='battle'&&tutorial&&!view.animating){tutorial.prepare(state);if(tutorial.step.action==='difficulty')view.difficultyPending=true;}
   if(state){effects.maxRules=ruleLimit(state);effects.hpLimits=state.players.map(player=>player.maxHp??CONFIG.hp);}
-  app.innerHTML=screen==='home'?homeMenu():screen==='select'?selection(player,cpu):screen==='story'?storySelection(storyPlayer):screen==='demo'?dialogueView(demoLines[demoIndex],demoIndex,demoLines.length,{lines:demoLines,cast:mode==='story'?[storyContent.player,storyContent.opponent]:['asin']}):screen==='loading'?'<p class="mode-message" role="status">シナリオを読み込んでいます…</p>':screen==='load-error'?'<section class="mode-message"><p role="alert"></p><button data-action="retry-scenario">再試行</button><button class="quiet" data-action="home">ホームへ戻る</button></section>':screen==='result'?result(state,mode):battle(state,view)+(tutorial&&!view.animating&&state.active===0&&state.winner===null?tutorialPanel(tutorial):'');
+  app.innerHTML=screen==='home'?homeMenu():screen==='free-options'?freeOptionsView(freeOptions):screen==='select'?selection(player,cpu):screen==='story'?storySelection(storyPlayer):screen==='story-opponents'?storyOpponentScreen(storyPlayer,storyProgress,storyOpponent):screen==='demo'?dialogueView(demoLines[demoIndex],demoIndex,demoLines.length,{lines:demoLines,cast:mode==='story'?[storyContent.player,storyContent.opponent]:['asin']}):screen==='loading'?'<p class="mode-message" role="status">シナリオを読み込んでいます…</p>':screen==='load-error'?'<section class="mode-message"><p role="alert"></p><button data-action="retry-scenario">再試行</button><button class="quiet" data-action="home">ホームへ戻る</button></section>':screen==='result'?result(state,mode):battle(state,view)+(tutorial&&!view.animating&&state.active===0&&state.winner===null?tutorialPanel(tutorial):'');
   if(screen==='load-error')app.querySelector('p').textContent=loadError;
   if(screen==='battle'){syncTargets();if(tutorial&&!view.animating&&state.active===0)markTutorial(app,tutorial);}
+  if(screen==='story-opponents')syncStoryList();
   tutorialHints.refresh();
-  difficultyPicker.sync(screen==='battle'&&view.difficultyPending&&!orientation.blocked&&!view.animating,view.difficulty);
+  syncDifficulty();
  };
  paint();
  if(events.length)await effects.run(events);
  if(current!==revision)return;
  view.animating=false;view.fields=null;view.rules=null;view.pendingDraws=null;view.counts=null;view.lp=null;view.hands=null;
- if(state&&screen==='battle'&&state.winner!==null){screen='result';audio.stopBGM();document.body.classList.remove('in-battle');}
+ if(state&&screen==='battle'&&state.winner!==null){if(mode==='story'&&state.winner===0)clearStory(storyProgress,storyContent.player,storyContent.opponent);screen='result';audio.stopBGM();document.body.classList.remove('in-battle');}
  paint();
  scheduleCpu();
 }
-function start(){state=createGame(mode==='tutorial'?'asin':mode==='story'?storyContent.player:player,mode==='tutorial'?'asin':mode==='story'?storyContent.opponent:cpu);tutorial=mode==='tutorial'?new TutorialGuide(tutorialContent):null;if(tutorial)tutorial.initialize(state);screen='battle';view.difficultyPending=mode!=='tutorial';orientation.setActive(true);void orientation.enter();Object.assign(view,{card:null,role:null,target:null,targeting:false,auto:false,evaluations:[]});audio.play(mode==='tutorial'?'asin':mode==='story'?storyContent.opponent:cpu);render();}
+function start(){state=createGame(mode==='tutorial'?'asin':mode==='story'?storyContent.player:player,mode==='tutorial'?'asin':mode==='story'?storyContent.opponent:cpu);if(mode==='free')applyFreeOptions(state,freeOptions);tutorial=mode==='tutorial'?new TutorialGuide(tutorialContent):null;if(tutorial)tutorial.initialize(state);screen='battle';view.difficultyPending=mode!=='tutorial';orientation.setActive(true);void orientation.enter();Object.assign(view,{card:null,role:null,target:null,targeting:false,auto:false,evaluations:[]});if(mode==='free'&&freeOptions.bgm==='none')audio.stop();else audio.play(mode==='free'&&freeOptions.bgm!=='auto'?freeOptions.bgm:mode==='tutorial'?'asin':mode==='story'?storyContent.opponent:cpu);render();}
 
 function goHome(){navigation++;screen='home';mode='free';tutorial=null;view.auto=false;audio.stop();render();}
 async function enterTutorial(){
@@ -69,7 +78,7 @@ async function enterTutorial(){
 }
 async function enterStory(id=storyPlayer){
  const request=++navigation;mode='story';tutorial=null;view.auto=false;audio.playDemo();screen='loading';render();
- try{const content=await loadStory(id);if(request!==navigation)return;storyContent=content;demoLines=content.opening;demoIndex=0;demoEnding=false;screen='demo';render();}
+ try{if(!unlockedOpponent(id,storyOpponent,storyProgress))throw Error('この対戦相手はまだ解禁されていません。');const content=await loadStory(id,fetch,storyOpponent);if(request!==navigation)return;storyContent=content;demoLines=content.opening;demoIndex=0;demoEnding=false;screen='demo';render();}
  catch(error){if(request!==navigation)return;audio.stopBGM();loadError=error.message;screen='load-error';render();}
 }
 function playPlayerCard(id,type,targetId=null){
@@ -81,10 +90,11 @@ function playPlayerCard(id,type,targetId=null){
 function cast(force=false){const a=state.players[state.active];if(a.character==='mizumi'){if(!a.field.length){log(state,'色仕掛けには自分の場のカードが必要です。');return;}if(force){ability(state,state.active,{cardId:a.field[0].id,color:COLORS[(COLORS.findIndex(c=>c.id===a.field[0].color)+1)%6].id},true);}else{view.target=null;view.targeting=true;}}else ability(state,state.active,{},force);}
 
 app.addEventListener('click',e=>{if(view.animating||view.difficultyPending||orientation.blocked)return;const zone=e.target.closest('[data-drop]');if(zone&&!view.targeting&&view.card&&canDrag()){const action=resolveDrop(state,view.card,zone.dataset.drop,zone.dataset.field);if(action&&playPlayerCard(view.card,action.type,action.targetId)){Object.assign(view,{card:null,target:null,targeting:false});render();return;}}const el=e.target.closest('button');if(!el||el.disabled||view.animating)return;
- if(el.dataset.character){if(el.dataset.side==='story')storyPlayer=el.dataset.character;else if(el.dataset.side==='player')player=el.dataset.character;else cpu=el.dataset.character;updateSelection(app,el.dataset.character,el.dataset.side);if(el.dataset.side==='story')updateStoryAvailability(app,storyPlayer);return;}
+ if(el.dataset.character){if(el.dataset.side==='story')storyPlayer=el.dataset.character;else if(el.dataset.side==='player')player=el.dataset.character;else cpu=el.dataset.character;updateSelection(app,el.dataset.character,el.dataset.side);if(el.dataset.side==='story'){storyOpponent=storyOpponents(storyPlayer).find(id=>!storyProgress[storyPlayer]?.includes(id))||storyOpponents(storyPlayer)[0];updateStoryAvailability(app,storyPlayer);syncStoryList();}return;}
  if(el.dataset.card&&screen==='battle'&&state.active===0&&!view.auto){if(tutorial&&!tutorial.canSelect(state,el.dataset.card))return;const guided=!!tutorial&&!tutorial.free;view.card=view.card===el.dataset.card?null:el.dataset.card;app.querySelectorAll('[data-card]').forEach(card=>{const selected=card.dataset.card===view.card;card.classList.toggle('selected',selected);card.setAttribute('aria-pressed',String(selected));});syncTargets();if(guided){tutorial.advance('select');render();}return;}
  if(el.dataset.field&&screen==='battle'&&state.active===0&&!view.auto&&view.targeting&&state.players[0].field.some(c=>c.id===el.dataset.field)){view.target=view.target===el.dataset.field?null:el.dataset.field;render();return;}
  if(el.dataset.role){view.role=el.dataset.role;render();return;}
+ if(el.dataset.opponent&&screen==='story-opponents'){if(unlockedOpponent(storyPlayer,el.dataset.opponent,storyProgress)){storyOpponent=el.dataset.opponent;syncStoryList();}return;}
  const action=el.dataset.action;
  if(action==='close-demo-item'&&screen==='demo'){el.closest('.demo-item-popup')?.remove();return;}
  if(action==='help'){document.querySelector('#rules-dialog').showModal();return;}
@@ -92,11 +102,16 @@ app.addEventListener('click',e=>{if(view.animating||view.difficultyPending||orie
  if(action==='free'||action==='select'){navigation++;mode='free';tutorial=null;screen='select';render();return;}
  if(action==='story'){navigation++;mode='story';tutorial=null;screen='story';render();return;}
  if(action==='tutorial'){void enterTutorial();return;}
- if(action==='story-start'){void enterStory();return;}
+ if(action==='story-choose'){storyOpponent=storyOpponents(storyPlayer).find(id=>!storyProgress[storyPlayer]?.includes(id))||storyOpponents(storyPlayer)[0];screen='story-opponents';render();return;}
+ if(action==='story-back'){screen='story';render();return;}
+ if(action==='story-start'&&screen==='story-opponents'){void enterStory();return;}
  if(action==='retry-scenario'){if(mode==='story')void enterStory();else void enterTutorial();return;}
- if((action==='demo-next'||action==='demo-skip')&&screen==='demo'){if(action!=='demo-skip'&&demoIndex<demoLines.length-1){demoIndex++;render();}else if(demoEnding){tutorial=null;storyPlayer=mode==='story'?storyContent.player:'asin';screen='story';mode='story';audio.stopBGM();render();}else start();return;}
+ if((action==='demo-next'||action==='demo-skip')&&screen==='demo'){if(action!=='demo-skip'&&demoIndex<demoLines.length-1){demoIndex++;render();}else if(demoEnding){tutorial=null;storyPlayer=mode==='story'?storyContent.player:'asin';screen=mode==='story'?'story-opponents':'story';storyOpponent=storyOpponents(storyPlayer).find(id=>!storyProgress[storyPlayer]?.includes(id))||storyOpponents(storyPlayer)[0];mode='story';audio.stopBGM();render();}else start();return;}
  if(action==='tutorial-next'&&screen==='battle'&&tutorial){tutorial.advance('next');render();return;}
  if(action==='result-next'&&screen==='result'&&canContinueScenario(mode,state.winner)){demoLines=(mode==='story'?storyContent:tutorialContent).ending;demoIndex=0;demoEnding=true;screen='demo';audio.playDemo();render();return;}
+ if(action==='start'&&mode==='free'&&screen==='select'){screen='free-options';render();return;}
+ if(action==='free-options-back'){screen='select';render();return;}
+ if(action==='free-options-start'){const form=app.querySelector('#free-options-form');if(!form.reportValidity())return;const values=new FormData(form);freeOptions=normalizeFreeOptions({bgm:values.get('bgm'),background:values.get('background'),hp:values.get('hp'),maxRules:values.get('maxRules'),abilities:values.has('abilities'),warnViolations:values.has('warnViolations')});start();return;}
  if(action==='start'||action==='reset'){start();return;}
  if(screen!=='battle')return;
  if(action==='debug-win'&&view.debug){view.auto=false;state.players[1].hp=0;finish(state);render();return;}

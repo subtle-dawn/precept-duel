@@ -1,5 +1,9 @@
 // Character image paths are configured in characters.js; audio assets are mapped below.
 export const BGM_TRACKS = {
+ ecstasy:'assets/bgm/Ecstasy of Order.wav',
+ sacred:'assets/bgm/Sacred Tournament.wav',
+ serenity:'assets/bgm/Serenity of Order.wav',
+ carnival:"assets/bgm/The Organ's Carnival.wav",
  mizumi:'assets/bgm/Lustful Amen.wav',
  samina:'assets/bgm/Scornful Amen.wav',
  hakuto:'assets/bgm/Drunken Amen.wav',

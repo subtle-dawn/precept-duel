@@ -1,5 +1,5 @@
-import { COLORS,CONFIG } from './config.js?v=20261220-12';
-export const ruleLimit=state=>state.difficulty?.reduceRules?CONFIG.easyMaxRules:CONFIG.maxRules;
+import { COLORS,CONFIG } from './config.js?v=20261220-25';
+export const ruleLimit=state=>state.difficulty?.reduceRules?Math.min(CONFIG.easyMaxRules,state.options?.maxRules??CONFIG.maxRules):(state.options?.maxRules??CONFIG.maxRules);
 export const RULES = [
  ...COLORS.map((c,i)=>({id:`ban-${c.id}`,name:`${c.name}の禁戒`,description:`${c.name}色のカードを配置してはならない。`,check:ctx=>ctx.type==='place'&&ctx.card.color===c.id})),
  {id:'same',name:'反復の禁戒',description:'同色を連続して配置してはならない。',check:c=>c.type==='place'&&c.actor.field[c.position===undefined?c.actor.field.length-1:c.position-1]?.color===c.card.color},

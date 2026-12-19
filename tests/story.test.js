@@ -52,7 +52,7 @@ test('ruby attaches to the intended kanji or Latin word and escapes all source H
 test('only completed story chapter can start and character changes update the start button',async()=>{
  assert(canStartStory('asin'));assert(!canStartStory('hisado'));assert(!canStartStory('maki'));
  assert(!/data-action="story-start"[^>]*disabled/.test(storySelection('asin')));
- assert(/data-action="story-start"[^>]*disabled/.test(storySelection('maki')));
+ assert(storySelection('maki').includes('data-action="story-choose"'));assert(!storySelection('maki').includes('data-opponent='));
  const button={},status={},root={querySelector:selector=>selector.includes('story-start')?button:status};
  updateStoryAvailability(root,'maki');assert(button.disabled);assert(status.textContent.includes('準備中'));
  updateStoryAvailability(root,'asin');assert(!button.disabled);assert.equal(status.textContent,'惡 VS 魔');

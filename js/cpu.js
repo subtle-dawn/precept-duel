@@ -1,8 +1,8 @@
-import {CONFIG,COLORS} from './config.js?v=20261220-12';
-import {findRoles} from './roles.js?v=20261220-12';
-import {violations,ruleById} from './rules.js?v=20261220-12';
-import {character} from './characters.js?v=20261220-12';
-import {playCard,ability,endTurn} from './game.js?v=20261220-12';
+import {CONFIG,COLORS} from './config.js?v=20261220-25';
+import {findRoles} from './roles.js?v=20261220-25';
+import {violations,ruleById} from './rules.js?v=20261220-25';
+import {character} from './characters.js?v=20261220-25';
+import {playCard,ability,endTurn} from './game.js?v=20261220-25';
 function cost(s,a,type,card,active,position){return a.effects.immunity?0:violations(s,a,type,card,active,position).length*CONFIG.penalty*(a.effects.judgment?2:1);}
 export function evaluateActions(s,index,random=Math.random){
  const a=s.players[index],b=s.players[1-index],w={role:1,future:1,rule:1,random:0,...character(a.character).weights};
@@ -38,5 +38,5 @@ export function evaluateActions(s,index,random=Math.random){
  }
  return actions.sort((x,y)=>y.score-x.score);
 }
-export function cpuAbility(s,index){const a=s.players[index];if(a.sp<CONFIG.spMax)return;if(a.character==='mizumi'){let best=null;for(const card of a.field)for(const color of COLORS){const field=a.field.map(c=>c.id===card.id?{...c,color:color.id}:c);const score=Math.max(0,...findRoles(field).map(r=>r.damage));if(!best||score>best.score)best={cardId:card.id,color:color.id,score};}if(best)ability(s,index,best);}else ability(s,index);}
+export function cpuAbility(s,index){if(s.options?.abilities===false)return;const a=s.players[index];if(a.sp<CONFIG.spMax)return;if(a.character==='mizumi'){let best=null;for(const card of a.field)for(const color of COLORS){const field=a.field.map(c=>c.id===card.id?{...c,color:color.id}:c);const score=Math.max(0,...findRoles(field).map(r=>r.damage));if(!best||score>best.score)best={cardId:card.id,color:color.id,score};}if(best)ability(s,index,best);}else ability(s,index);}
 export function cpuTurn(s,index){if(s.winner!==null||s.active!==index)return [];cpuAbility(s,index);if(s.winner!==null)return [];const evaluations=evaluateActions(s,index);if(evaluations[0])playCard(s,index,evaluations[0].id,evaluations[0].type,evaluations[0].targetId);else endTurn(s,index);return evaluations;}

@@ -1,5 +1,5 @@
-import { COLORS,CONFIG } from './config.js?v=20261220-12';
-import { RULES } from './rules.js?v=20261220-12';
+import { COLORS,CONFIG } from './config.js?v=20261220-25';
+import { RULES } from './rules.js?v=20261220-25';
 let serial=0;
 export function makeCard(color,ruleId=RULES[0].id){return {id:`card-${++serial}`,color,ruleId};}
 export function shuffle(list,random=Math.random){for(let i=list.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[list[i],list[j]]=[list[j],list[i]];}return list;}

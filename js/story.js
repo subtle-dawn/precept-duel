@@ -1,7 +1,12 @@
-import {parseScenario} from './scenario.js?v=20261220-12';
+import {parseScenario} from './scenario.js?v=20261220-25';
+import {CHARACTERS} from './characters.js?v=20261220-25';
+export function storyOpponents(id){const church=id=>['asin','maki','hisado'].includes(id)?0:1;return CHARACTERS.filter(ch=>ch.id!==id).sort((a,b)=>(church(a.id)!==church(id))-(church(b.id)!==church(id))).map(ch=>ch.id).concat('rehashir');}
+export function readProgress(storage=globalThis.localStorage){try{return JSON.parse(storage?.getItem('precept-duel-story-progress')||'{}')||{};}catch{return {};}}
+export function unlockedOpponent(id,opponent,progress){const order=storyOpponents(id),index=order.indexOf(opponent);return index>=0&&order.slice(0,index).every(other=>progress[id]?.includes(other));}
+export function clearStory(progress,id,opponent,storage=globalThis.localStorage){if(!unlockedOpponent(id,opponent,progress))return false;progress[id]=[...new Set([...(progress[id]||[]),opponent])];try{storage?.setItem('precept-duel-story-progress',JSON.stringify(progress));}catch{}return true;}
 
 export const STORY_CHAPTERS={asin:{player:'asin',opponent:'maki',title:'惡 VS 魔',path:'scenario/01_惡/01_VS魔/'}};
-export const canStartStory=id=>!!STORY_CHAPTERS[id];
+export const canStartStory=(id,opponent=storyOpponents(id)[0])=>STORY_CHAPTERS[id]?.opponent===opponent;
 export const STORY_DESCRIPTIONS={
  asin:'聖ラファエル教会の神父。普段は穏やかだが、怒ると怖い。',
  maki:'聖ラファエル教会の助祭。問題児だが惡のことが大好き。',
@@ -10,8 +15,8 @@ export const STORY_DESCRIPTIONS={
  hakuto:'聖マリア・マグダラ教会の助祭。人間界で数々の人々をアルコール依存症にした罪を償うために聖職者になった。',
  samina:'聖マリア・マグダラ教会の助祭。とても真面目だが、不良にとても厳しい。'
 };
-export async function loadStory(id,fetcher=fetch){
- const chapter=STORY_CHAPTERS[id];if(!chapter)throw Error('このキャラクターのストーリーは準備中です。');
+export async function loadStory(id,fetcher=fetch,opponent=storyOpponents(id)[0]){
+ const chapter=STORY_CHAPTERS[id];if(!canStartStory(id,opponent))throw Error('このキャラクターのストーリーは準備中です。');
  const [opening,ending]=await Promise.all(['01_開始','02_終了'].map(async name=>{
   const response=await fetcher(chapter.path+name,{cache:'no-cache'});
   if(!response.ok)throw Error(`ストーリーを読み込めません：${chapter.title} ${name}`);

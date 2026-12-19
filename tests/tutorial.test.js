@@ -65,7 +65,7 @@ test('victory alone unlocks ending and a new guide restarts all tutorial instruc
 });
 test('home has three mode buttons, story selects only the player, dialogue uses supplied art',()=>{
  const home=homeMenu();for(const name of ['チュートリアル','ストーリー','フリー対戦'])assert(home.includes(name));
- const story=storySelection('asin');assert.equal((story.match(/data-character=/g)||[]).length,6);assert(!story.includes('data-side="cpu"'));assert(story.includes('惡 VS 魔'));assert(storySelection('maki').includes('準備中'));
+ const story=storySelection('asin');assert.equal((story.match(/data-character=/g)||[]).length,6);assert(!story.includes('data-side="cpu"'));assert(story.includes('このキャラクターにする'));assert(!story.includes('story-pending'));
  assert(dialogueView({speaker:'惡',text:'<テスト>',expression:'はてな'},0,2).includes('&lt;テスト&gt;'));
  assert.equal(scenarioArt('asin','はてな'),'assets/images/temporary/asin_hatena.png');
  assert.equal(scenarioArt('asin','にっこり'),'assets/images/temporary/asin_nikkori.png');

@@ -1,12 +1,12 @@
-import {CONFIG} from './config.js?v=20261220-12';
-import {ruleLimit,violations} from './rules.js?v=20261220-12';
-import {findRoles} from './roles.js?v=20261220-12';
-import {resolveDrop} from './input.js?v=20261220-12';
+import {CONFIG} from './config.js?v=20261220-25';
+import {ruleLimit,violations} from './rules.js?v=20261220-25';
+import {findRoles} from './roles.js?v=20261220-25';
+import {resolveDrop} from './input.js?v=20261220-25';
 
 export const DEFAULT_DIFFICULTY={reduceRules:true,warnViolations:true,boostLp:true};
 export function applyDifficulty(state,settings){
  state.difficulty={reduceRules:!!settings.reduceRules,warnViolations:!!settings.warnViolations,boostLp:!!settings.boostLp};
- const player=state.players[0],maxHp=settings.boostLp?CONFIG.easyHp:CONFIG.hp;
+ const player=state.players[0],maxHp=settings.boostLp?CONFIG.easyHp:(state.options?.hp??CONFIG.hp);
  player.hp=Math.max(0,player.hp+maxHp-(player.maxHp??CONFIG.hp));player.maxHp=maxHp;
  while(state.rules.length>ruleLimit(state)){
   const retired=state.rules.shift();if(state.ruleCards[retired])state.discard.push(state.ruleCards[retired]);delete state.ruleCards[retired];
