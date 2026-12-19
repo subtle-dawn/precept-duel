@@ -1,8 +1,8 @@
-import {cloneRenderedCard} from './card-appearance.js?v=20261220-26';
-﻿import {cardView,preceptView,cardBackContent} from './ui.js?v=20261220-26';
-import {colorizeRule} from './text.js?v=20261220-26';
-import {COLORS,CONFIG} from './config.js?v=20261220-26';
-import {ruleById} from './rules.js?v=20261220-26';
+import {cloneRenderedCard} from './card-appearance.js?v=20261220-29';
+﻿import {cardView,preceptView,cardBackContent} from './ui.js?v=20261220-29';
+import {colorizeRule} from './text.js?v=20261220-29';
+import {COLORS,CONFIG} from './config.js?v=20261220-29';
+import {ruleById} from './rules.js?v=20261220-29';
 
 // Consume presentation events without changing game state or parsing log text.
 export function initialFields(events){

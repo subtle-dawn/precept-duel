@@ -1,9 +1,9 @@
-import {storyOpponents,unlockedOpponent} from './story.js?v=20261220-26';
-import {canStartStory,STORY_CHAPTERS,STORY_DESCRIPTIONS} from './story.js?v=20261220-26';
-import {SCENE_BACKGROUNDS} from './scenario.js?v=20261220-26';
-import {CHARACTERS,character} from './characters.js?v=20261220-26';
-import {escapeHTML,renderRuby} from './text.js?v=20261220-26';
-import {ROLE_DEFS} from './roles.js?v=20261220-26';
+import {storyOpponents,unlockedOpponent} from './story.js?v=20261220-29';
+import {canStartStory,STORY_CHAPTERS,STORY_DESCRIPTIONS} from './story.js?v=20261220-29';
+import {SCENE_BACKGROUNDS} from './scenario.js?v=20261220-29';
+import {CHARACTERS,character} from './characters.js?v=20261220-29';
+import {escapeHTML,renderRuby} from './text.js?v=20261220-29';
+import {ROLE_DEFS} from './roles.js?v=20261220-29';
 
 export function scenarioArt(id,expression){const variants={asin:{'はてな':'asin_hatena','にっこり':'asin_nikkori','影':'asin_kage'},maki:{'あせり':'maki_aseri','おしとやか':'maki_oshitoyaka'}};const file=variants[id]?.[expression];return file?'assets/images/temporary/'+file+'.png':character(id).image;}
 
@@ -28,6 +28,6 @@ export function markTutorial(root,guide){
  if(node)node.setAttribute('data-tutorial-hint',target==='hand'?'▼手札':guide.step.action==='inspect'?'▼長押し':target==='field'&&guide.step.action==='next'?'▼フィールド':'▼押す');
 }
 
-export function opponentList(id,progress,selected){return '<div class="story-opponents" aria-label="対戦相手">'+storyOpponents(id).map((opponent,index)=>{const ch=character(opponent),open=unlockedOpponent(id,opponent,progress),done=progress[id]?.includes(opponent);return '<button class="quiet opponent-card '+(selected===opponent?'selected':'')+'" data-opponent="'+opponent+'" '+(open?'':'disabled')+' aria-pressed="'+(selected===opponent)+'">'+(ch?'<img src="'+ch.image+'" alt="'+ch.mark+'の立ち絵">':'<span class="mystery-portrait" aria-hidden="true">？</span>')+'<strong>'+(ch?ch.mark+' '+ch.name:'？？？')+'</strong><small>'+(done?'クリア':!open?'未解禁':canStartStory(id,opponent)?'挑戦可能':'準備中')+'</small></button>';}).join('')+'</div>';}
+export function opponentList(id,progress,selected){return '<div class="story-opponents" aria-label="対戦相手">'+storyOpponents(id).map((opponent,index)=>{const ch=character(opponent),open=unlockedOpponent(id,opponent,progress),done=progress[id]?.includes(opponent);return '<button class="quiet opponent-card '+(selected===opponent?'selected':'')+'" data-opponent="'+opponent+'" '+(open?'':'disabled')+' aria-pressed="'+(selected===opponent)+'">'+(ch?'<img src="'+ch.image+'" alt="'+ch.mark+'の立ち絵">':'<span class="mystery-portrait" aria-hidden="true">？</span>')+'<strong>VS '+(ch?ch.mark+' '+ch.name:'？？？')+'</strong><small>'+(done?'クリア':!open?'未解禁':canStartStory(id,opponent)?'挑戦可能':'準備中')+'</small></button>';}).join('')+'</div>';}
 
-export function storyOpponentScreen(id,progress,selected){const ch=character(id);return '<section class="story-match-selection"><h2>対戦相手を選んでください</h2><div class="story-match-body"><aside class="story-own-character"><img src="'+ch.image+'" alt="'+ch.mark+'の立ち絵"><h3>'+speakerMarkup(ch.mark)+'</h3><p>'+escapeHTML(STORY_DESCRIPTIONS[id])+'</p></aside><div class="story-opponents-slot">'+opponentList(id,progress,selected)+'</div></div><div class="selection-footer"><button class="quiet" data-action="story-back">戻る</button><button data-action="story-start">対戦を始める</button></div></section>';}
+export function storyOpponentScreen(id,progress,selected){const ch=character(id);return '<section class="story-match-selection"><h2>ストーリー選択</h2><div class="story-match-body"><aside class="story-own-character"><img src="'+ch.image+'" alt="'+ch.mark+'の立ち絵"><h3>'+speakerMarkup(ch.mark)+'</h3><p>'+escapeHTML(STORY_DESCRIPTIONS[id])+'</p></aside><div class="story-opponents-slot">'+opponentList(id,progress,selected)+'</div></div><div class="selection-footer"><button class="quiet" data-action="story-back">戻る</button><button data-action="story-start">対戦を始める</button></div></section>';}
