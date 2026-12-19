@@ -1,9 +1,9 @@
-import {storyOpponents,unlockedOpponent} from './story.js?v=20261220-25';
-import {canStartStory,STORY_CHAPTERS,STORY_DESCRIPTIONS} from './story.js?v=20261220-25';
-import {SCENE_BACKGROUNDS} from './scenario.js?v=20261220-25';
-import {CHARACTERS,character} from './characters.js?v=20261220-25';
-import {escapeHTML,renderRuby} from './text.js?v=20261220-25';
-import {ROLE_DEFS} from './roles.js?v=20261220-25';
+import {storyOpponents,unlockedOpponent} from './story.js?v=20261220-26';
+import {canStartStory,STORY_CHAPTERS,STORY_DESCRIPTIONS} from './story.js?v=20261220-26';
+import {SCENE_BACKGROUNDS} from './scenario.js?v=20261220-26';
+import {CHARACTERS,character} from './characters.js?v=20261220-26';
+import {escapeHTML,renderRuby} from './text.js?v=20261220-26';
+import {ROLE_DEFS} from './roles.js?v=20261220-26';
 
 export function scenarioArt(id,expression){const variants={asin:{'はてな':'asin_hatena','にっこり':'asin_nikkori','影':'asin_kage'},maki:{'あせり':'maki_aseri','おしとやか':'maki_oshitoyaka'}};const file=variants[id]?.[expression];return file?'assets/images/temporary/'+file+'.png':character(id).image;}
 

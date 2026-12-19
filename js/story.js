@@ -1,5 +1,5 @@
-import {parseScenario} from './scenario.js?v=20261220-25';
-import {CHARACTERS} from './characters.js?v=20261220-25';
+import {parseScenario} from './scenario.js?v=20261220-26';
+import {CHARACTERS} from './characters.js?v=20261220-26';
 export function storyOpponents(id){const church=id=>['asin','maki','hisado'].includes(id)?0:1;return CHARACTERS.filter(ch=>ch.id!==id).sort((a,b)=>(church(a.id)!==church(id))-(church(b.id)!==church(id))).map(ch=>ch.id).concat('rehashir');}
 export function readProgress(storage=globalThis.localStorage){try{return JSON.parse(storage?.getItem('precept-duel-story-progress')||'{}')||{};}catch{return {};}}
 export function unlockedOpponent(id,opponent,progress){const order=storyOpponents(id),index=order.indexOf(opponent);return index>=0&&order.slice(0,index).every(other=>progress[id]?.includes(other));}

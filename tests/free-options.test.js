@@ -7,12 +7,12 @@ import {ruleLimit} from '../js/rules.js';
 import {BGM_TRACKS} from '../js/audio.js';
 import {battle} from '../js/ui.js';
 test('free options set both LP maxima and rule cap without affecting another match',()=>{
- const state=createGame();applyFreeOptions(state,{...DEFAULT_FREE_OPTIONS,hp:333,maxRules:12});
+ const state=createGame();applyFreeOptions(state,{...DEFAULT_FREE_OPTIONS,hp:333,maxRules:11});
  assert.deepEqual(state.players.map(p=>[p.hp,p.maxHp]),[[333,333],[333,333]]);
- assert.equal(ruleLimit(state),12);assert.equal(ruleLimit(createGame()),5);
+ assert.equal(ruleLimit(state),11);assert.equal(ruleLimit(createGame()),5);
  assert(battle(state,{}).includes('333 / 333'));
  const normalized=normalizeFreeOptions({...DEFAULT_FREE_OPTIONS,hp:-1,maxRules:99,bgm:'invalid',background:'invalid'});
- assert.equal(normalized.hp,1);assert.equal(normalized.maxRules,12);assert.equal(normalized.bgm,'auto');assert.equal(normalized.background,'none');
+ assert.equal(normalized.hp,1);assert.equal(normalized.maxRules,11);assert.equal(normalized.bgm,'auto');assert.equal(normalized.background,'none');
 });
 test('abilities OFF prevents both normal and forced activation and AP gain',()=>{
  const state=createGame('maki','maki');applyFreeOptions(state,{...DEFAULT_FREE_OPTIONS,abilities:false});
@@ -22,5 +22,5 @@ test('BGM dropdown covers every configured asset and free options expose require
  const html=freeOptionsView(DEFAULT_FREE_OPTIONS);
  for(const [id,path] of Object.entries(BGM_TRACKS)){assert(existsSync(path));assert.equal(html.includes(`value="${id}"`),!!FREE_BGM_LABELS[id]);}
  for(const name of ['bgm','background','hp','maxRules','abilities'])assert(html.includes(`name="${name}"`));
- assert(html.includes('max="12"'));
+ assert(html.includes('max="11"'));
 });
