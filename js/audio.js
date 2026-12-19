@@ -1,11 +1,11 @@
 // Character image paths are configured in characters.js; audio assets are mapped below.
 export const BGM_TRACKS = {
- mizumi:'assets/bgm/mizumi.wav',
- samina:'assets/bgm/samina.wav',
- hakuto:'assets/bgm/hakuto.wav',
- hisado:'assets/bgm/hisado.wav',
- maki:'assets/bgm/maki.wav',
- asin:'assets/bgm/asin.wav',
+ mizumi:'assets/bgm/Lustful Amen.wav',
+ samina:'assets/bgm/Scornful Amen.wav',
+ hakuto:'assets/bgm/Drunken Amen.wav',
+ hisado:'assets/bgm/Smoky Amen.wav',
+ maki:'assets/bgm/Ecstatic Amen.wav',
+ asin:'assets/bgm/Amen.wav',
  demo:"assets/bgm/The Organ's Prank.wav"
 };
 export const SE_TRACKS = {restrict:'assets/se/restrict.mp3',draw:'assets/se/draw.mp3',play:'assets/se/play.mp3',attack:'assets/se/attack.mp3',ko:'assets/se/K.O..mp3',damage:'assets/se/damage.mp3',magic:'assets/se/magic.mp3',fire:'assets/se/fire.mp3'};

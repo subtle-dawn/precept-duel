@@ -15,7 +15,7 @@ test('scenario loader reads the three supplied UTF-8 files and separates stage d
  assert(content.opening.slice(6).every(line=>line.background==='church'&&line.speaker==='惡'));
  const openingHtml=dialogueView(content.opening[0],0,content.opening.length,{lines:content.opening,cast:['asin']});
  assert(openingHtml.includes('earth.png'));assert(!openingHtml.includes('class="demo-actor'));
- assert.equal(content.lesson.length,20);
+ assert.equal(content.lesson.length,21);
  assert.deepEqual(parseDialogue('惡「ん？」はてな\nフィールドを押す'),[{speaker:'惡',text:'ん？',expression:'はてな'}]);
  assert.equal(content.ending[1].text,'それではうちの部下たちにもやり方を教えてあげましょう');
  assert.equal(content.ending[1].expression,'にっこり');

@@ -73,7 +73,7 @@ HTML / CSS / Vanilla JavaScriptによる、プレイヤー対CPUのカードゲ�
 
 数値調整は `js/config.js`、役の威力は `js/roles.js`、CPUの性格別重みは `js/characters.js` にあります。CPUは自分の手札と公開情報だけを評価します。相手手札に触れる処理は、能力効果を適用するゲーム側だけです。
 
-`assets/bgm/` の `mizumi.wav`、`samina.wav`、`hakuto.wav`、`hisado.wav`、`maki.wav`、`asin.wav` を、選んだ対戦相手に応じてループ再生します。音源の対応は `js/audio.js` の `BGM_TRACKS` で管理し、追加・形式変更時はここを更新してください。音量・ミュートは右上の音響設定から変更できます。開始操作後に再生し、ファイルがなくても処理を継続します。設定はページを閉じるまで保持します。
+`assets/bgm/` の `Lustful Amen.wav`、`Scornful Amen.wav`、`Drunken Amen.wav`、`Smoky Amen.wav`、`Ecstatic Amen.wav`、`Amen.wav` を、選んだ対戦相手に応じてループ再生します。音源の対応は `js/audio.js` の `BGM_TRACKS` で管理し、追加・形式変更時はここを更新してください。音量・ミュートは右上の音響設定から変更できます。開始操作後に再生し、ファイルがなくても処理を継続します。設定はページを閉じるまで保持します。
 
 立ち絵は `assets/images/temporary/` の `mizumi.png`、`samina.png`、`hakuto.png`、`hisado.png`、`maki.png`、`asin.png` を使用します。フリー対戦・ストーリーのキャラクター選択と選択中のプレビュー、PC・iPadの対戦画面に表示します。スマートフォンの対戦中は立ち絵を隠します。画像パスは `characters.js` の各キャラクターの `image` で設定します。効果音の追加先は `assets/se/` です。外部画像やフォントは取得しません。
 

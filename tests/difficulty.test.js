@@ -6,6 +6,17 @@ import {applyDifficulty,actionWarnings,difficultyMarkup} from '../js/difficulty.
 import {ruleLimit} from '../js/rules.js';
 import {battle} from '../js/ui.js';
 
+test('LP assist grants only the player 150 LP and retains the correct maximum after damage',()=>{
+ const s=createGame();applyDifficulty(s,{boostLp:true});
+ assert.equal(s.players[0].hp,150);assert.equal(s.players[0].maxHp,150);assert.equal(s.players[1].hp,100);
+ s.players[0].hp-=15;
+ assert(battle(s,{}).includes('135 / 150'));assert(battle(s,{}).includes('width:90%'));
+ applyDifficulty(s,{boostLp:true});assert.equal(s.players[0].hp,135);
+ const retry=createGame();applyDifficulty(retry,{boostLp:true});assert.equal(retry.players[0].hp,150);
+ const normal=createGame();applyDifficulty(normal,{boostLp:false});assert.equal(normal.players[0].hp,100);
+ assert(difficultyMarkup({boostLp:true}).includes('name="boostLp" checked'));
+});
+
 test('three-precept setting applies to both players and retires the oldest real card on fourth addition',()=>{
  const s=createGame(),rules=['ban-red','ban-blue','ban-green','ban-yellow'];
  applyDifficulty(s,{reduceRules:true,warnViolations:true});
@@ -51,6 +62,6 @@ test('warning preview never inspects the opponent hand or deck',()=>{
 });
 test('difficulty form exposes both requested checkboxes and explicit confirmation',()=>{
  const html=difficultyMarkup();assert(html.includes('これで対戦する'));assert(html.includes('有効な戒律の数を３つに減らす'));assert(html.includes('戒律違反になる行動を赤で示す'));
- assert.equal((html.match(/checked/g)||[]).length,2);
+ assert.equal((html.match(/checked/g)||[]).length,3);
  assert(!difficultyMarkup({reduceRules:false,warnViolations:false}).includes('checked'));
 });

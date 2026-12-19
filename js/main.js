@@ -1,21 +1,21 @@
-import {canContinueScenario} from './scenario.js?v=20261215-21';
-import {DEFAULT_DIFFICULTY,applyDifficulty,actionWarnings,installDifficultyPicker} from './difficulty.js?v=20261215-21';
-import {ruleLimit} from './rules.js?v=20261215-21';
-import {loadStory} from './story.js?v=20261215-21';
-import {renderRuby} from './text.js?v=20261215-21';
-import {loadTutorial,TutorialGuide} from './tutorial.js?v=20261215-21';
-import {installTutorialHints} from './tutorial-hints.js?v=20261215-21';
-import {homeMenu,storySelection,dialogueView,tutorialPanel,markTutorial,updateStoryAvailability} from './menu.js?v=20261215-21';
-import {installOrientation} from './orientation.js?v=20261215-21';
-import {installCardInspector} from './card-inspector.js?v=20261215-21';
-import {resolveDrop} from './input.js?v=20261215-21';
-import {CONFIG,COLORS} from './config.js?v=20261215-21';
-import {createGame,playCard,ability,finish,log} from './game.js?v=20261215-21';
-import {cpuTurn,evaluateActions} from './cpu.js?v=20261215-21';
-import {makeCard} from './cards.js?v=20261215-21';
-import {selection,updateSelection,battle,result,help} from './ui.js?v=20261215-21';
-import {AudioManager} from './audio.js?v=20261215-21';
-import {BattleEffects,initialFields} from './effects.js?v=20261215-21';
+import {canContinueScenario} from './scenario.js?v=20261220-12';
+import {DEFAULT_DIFFICULTY,applyDifficulty,actionWarnings,installDifficultyPicker} from './difficulty.js?v=20261220-12';
+import {ruleLimit} from './rules.js?v=20261220-12';
+import {loadStory} from './story.js?v=20261220-12';
+import {renderRuby} from './text.js?v=20261220-12';
+import {loadTutorial,TutorialGuide} from './tutorial.js?v=20261220-12';
+import {installTutorialHints} from './tutorial-hints.js?v=20261220-12';
+import {homeMenu,storySelection,dialogueView,tutorialPanel,markTutorial,updateStoryAvailability} from './menu.js?v=20261220-12';
+import {installOrientation} from './orientation.js?v=20261220-12';
+import {installCardInspector} from './card-inspector.js?v=20261220-12';
+import {resolveDrop} from './input.js?v=20261220-12';
+import {CONFIG,COLORS} from './config.js?v=20261220-12';
+import {createGame,playCard,ability,finish,log} from './game.js?v=20261220-12';
+import {cpuTurn,evaluateActions} from './cpu.js?v=20261220-12';
+import {makeCard} from './cards.js?v=20261220-12';
+import {selection,updateSelection,battle,result,help} from './ui.js?v=20261220-12';
+import {AudioManager} from './audio.js?v=20261220-12';
+import {BattleEffects,initialFields} from './effects.js?v=20261220-12';
 const app=document.querySelector('#app'),audio=new AudioManager();
 const effects=new BattleEffects(audio);
 const tutorialHints=installTutorialHints();
@@ -44,7 +44,7 @@ async function render(){
   app.setAttribute('aria-label',({home:'ホーム',select:'フリー対戦 キャラクター選択',story:'ストーリー キャラクター選択',demo:'シナリオ',battle:mode==='tutorial'?'チュートリアル対戦':mode==='story'?'ストーリー対戦':'フリー対戦',result:'リザルト'})[screen]||'シナリオ読み込み');
   orientation.setActive(screen==='battle');
   if(screen==='battle'&&tutorial&&!view.animating){tutorial.prepare(state);if(tutorial.step.action==='difficulty')view.difficultyPending=true;}
-  if(state)effects.maxRules=ruleLimit(state);
+  if(state){effects.maxRules=ruleLimit(state);effects.hpLimits=state.players.map(player=>player.maxHp??CONFIG.hp);}
   app.innerHTML=screen==='home'?homeMenu():screen==='select'?selection(player,cpu):screen==='story'?storySelection(storyPlayer):screen==='demo'?dialogueView(demoLines[demoIndex],demoIndex,demoLines.length,{lines:demoLines,cast:mode==='story'?[storyContent.player,storyContent.opponent]:['asin']}):screen==='loading'?'<p class="mode-message" role="status">シナリオを読み込んでいます…</p>':screen==='load-error'?'<section class="mode-message"><p role="alert"></p><button data-action="retry-scenario">再試行</button><button class="quiet" data-action="home">ホームへ戻る</button></section>':screen==='result'?result(state,mode):battle(state,view)+(tutorial&&!view.animating&&state.active===0&&state.winner===null?tutorialPanel(tutorial):'');
   if(screen==='load-error')app.querySelector('p').textContent=loadError;
   if(screen==='battle'){syncTargets();if(tutorial&&!view.animating&&state.active===0)markTutorial(app,tutorial);}
@@ -86,6 +86,7 @@ app.addEventListener('click',e=>{if(view.animating||view.difficultyPending||orie
  if(el.dataset.field&&screen==='battle'&&state.active===0&&!view.auto&&view.targeting&&state.players[0].field.some(c=>c.id===el.dataset.field)){view.target=view.target===el.dataset.field?null:el.dataset.field;render();return;}
  if(el.dataset.role){view.role=el.dataset.role;render();return;}
  const action=el.dataset.action;
+ if(action==='close-demo-item'&&screen==='demo'){el.closest('.demo-item-popup')?.remove();return;}
  if(action==='help'){document.querySelector('#rules-dialog').showModal();return;}
  if(action==='home'){goHome();return;}
  if(action==='free'||action==='select'){navigation++;mode='free';tutorial=null;screen='select';render();return;}
@@ -98,6 +99,7 @@ app.addEventListener('click',e=>{if(view.animating||view.difficultyPending||orie
  if(action==='result-next'&&screen==='result'&&canContinueScenario(mode,state.winner)){demoLines=(mode==='story'?storyContent:tutorialContent).ending;demoIndex=0;demoEnding=true;screen='demo';audio.playDemo();render();return;}
  if(action==='start'||action==='reset'){start();return;}
  if(screen!=='battle')return;
+ if(action==='debug-win'&&view.debug){view.auto=false;state.players[1].hp=0;finish(state);render();return;}
  if(tutorial&&!tutorial.free&&action!=='ability')return;
  if(action?.startsWith('debug-')){const i=Number(document.querySelector('#debug-player').value),a=state.players[i],rule=document.querySelector('#debug-rule').value;
  if(action==='debug-stats'){a.hp=Math.max(0,Number(document.querySelector('#debug-hp').value)||0);a.sp=Math.max(0,Math.min(CONFIG.spMax,Number(document.querySelector('#debug-sp').value)||0));finish(state);}

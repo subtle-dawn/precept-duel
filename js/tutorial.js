@@ -1,6 +1,6 @@
-import {CONFIG} from './config.js?v=20261215-21';
-import {playCard} from './game.js?v=20261215-21';
-import {parseScenario} from './scenario.js?v=20261215-21';
+import {CONFIG} from './config.js?v=20261220-12';
+import {playCard} from './game.js?v=20261220-12';
+import {parseScenario} from './scenario.js?v=20261220-12';
 
 export const TUTORIAL_PATH='scenario/00_チュートリアル/';
 export function parseDialogue(source){return source.split(/\r?\n/).map(line=>line.trim()).filter(Boolean).flatMap(line=>{
@@ -28,7 +28,7 @@ export function tutorialSteps(lines){
   speech('ふむ、戒律が',{action:'close',target:'close'}),
   speech('なるほど。カードに'),action('select','一番左の手札を押してください。','left'),
   action('rule','戒律一覧を押して追加してください。','rules'),
-  speech('どれどれ、'),speech('戒律は５つ'),speech('なるほど。ではフィールドは'),
+  speech('どれどれ、'),speech('戒律は５つ'),speech('６つ目が追加されたら'),speech('なるほど。ではフィールドは'),
   speech('ああ、好きなカードで',{setup:'overwrite'}),
   action('select','桃の手札を押してください。','left'),
   action('replace','右端の赤いフィールドカードを押して、桃で上書きしてください。','replace'),

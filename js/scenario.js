@@ -8,10 +8,10 @@ export function parseScenario(source){
   if(text.startsWith('地球が中央の縦線を隔てて')){background='earth';continue;}
   if(text==='惡の教会の外観'){background='outsideChurch';continue;}
   if(text.endsWith('画面に戻る'))continue;
-  const speech=text.match(/^([惡魔煙淫酔蔑])「(.*)」(.*)$/);
+  const speech=text.match(/^([惡魔煙淫酔蔑]|キット)「(.*)」(.*)$/);
   const thought=text.match(/^([惡魔煙淫酔蔑])（(.*)）(.*)$/);
   const match=speech||thought;
-  if(match)lines.push({speaker:match[1],text:match[2],expression:match[3].trim(),kind:thought?'thought':'speech',background});
+  if(match){const popup=match[3].includes('キットの画像がポップアップ表示');lines.push({speaker:match[1],text:match[2],expression:match[3].replace('キットの画像がポップアップ表示','').trim(),kind:thought?'thought':'speech',background,...(popup?{popup:'kit'}:{})});}
   else if(text==='ガッ')lines.push({speaker:'',text,expression:'',kind:'sound',background});
   else lines.push({speaker:'',text,expression:'',kind:'narration',background});
  }

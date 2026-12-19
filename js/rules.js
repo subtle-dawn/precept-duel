@@ -1,4 +1,4 @@
-import { COLORS,CONFIG } from './config.js?v=20261215-21';
+import { COLORS,CONFIG } from './config.js?v=20261220-12';
 export const ruleLimit=state=>state.difficulty?.reduceRules?CONFIG.easyMaxRules:CONFIG.maxRules;
 export const RULES = [
  ...COLORS.map((c,i)=>({id:`ban-${c.id}`,name:`${c.name}の禁戒`,description:`${c.name}色のカードを配置してはならない。`,check:ctx=>ctx.type==='place'&&ctx.card.color===c.id})),

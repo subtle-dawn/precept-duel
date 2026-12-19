@@ -1,4 +1,4 @@
-import {parseScenario} from './scenario.js?v=20261215-21';
+import {parseScenario} from './scenario.js?v=20261220-12';
 
 export const STORY_CHAPTERS={asin:{player:'asin',opponent:'maki',title:'惡 VS 魔',path:'scenario/01_惡/01_VS魔/'}};
 export const canStartStory=id=>!!STORY_CHAPTERS[id];

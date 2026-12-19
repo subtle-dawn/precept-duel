@@ -1,8 +1,8 @@
-import {canStartStory,STORY_CHAPTERS,STORY_DESCRIPTIONS} from './story.js?v=20261215-21';
-import {SCENE_BACKGROUNDS} from './scenario.js?v=20261215-21';
-import {CHARACTERS,character} from './characters.js?v=20261215-21';
-import {escapeHTML,renderRuby} from './text.js?v=20261215-21';
-import {ROLE_DEFS} from './roles.js?v=20261215-21';
+import {canStartStory,STORY_CHAPTERS,STORY_DESCRIPTIONS} from './story.js?v=20261220-12';
+import {SCENE_BACKGROUNDS} from './scenario.js?v=20261220-12';
+import {CHARACTERS,character} from './characters.js?v=20261220-12';
+import {escapeHTML,renderRuby} from './text.js?v=20261220-12';
+import {ROLE_DEFS} from './roles.js?v=20261220-12';
 
 export function scenarioArt(id,expression){const variants={asin:{'はてな':'asin_hatena','にっこり':'asin_nikkori','影':'asin_kage'},maki:{'あせり':'maki_aseri','おしとやか':'maki_oshitoyaka'}};const file=variants[id]?.[expression];return file?'assets/images/temporary/'+file+'.png':character(id).image;}
 
@@ -14,7 +14,7 @@ export function dialogueView(line,index,total,{lines=[line],cast=[]}={}){
  const ids=line.kind==='narration'?[]:cast.length?cast:[...new Set(lines.map(item=>CHARACTERS.find(ch=>ch.mark===item.speaker)?.id).filter(Boolean))];
  const actors=ids.map(id=>{const ch=character(id),last=lines.slice(0,index+1).filter(item=>item.speaker===ch.mark).slice(-1)[0];return {ch,expression:last?.expression||'',active:line.speaker===ch.mark};});
  const background=SCENE_BACKGROUNDS[line.background||'church'];
- return `<section class="scenario-demo" style="background-image:linear-gradient(#0d101622,#0d101644),url('${background}')"><button class="demo-skip quiet" data-action="demo-skip" aria-label="デモをスキップ">スキップ</button><div class="demo-stage ${actors.length>1?'demo-stage--duo':''}">${actors.map(({ch,expression,active})=>`<img class="demo-actor ${active?'is-speaking':''}" src="${scenarioArt(ch.id,expression)}" alt="${ch.mark}の立ち絵">`).join('')}</div><div class="demo-dialogue"><div class="demo-speaker">${speakerMarkup(line.speaker)}</div><p class="${line.kind==='thought'?'demo-thought':line.kind==='sound'?'demo-sound':''}">${line.kind==='thought'?'（':''}${renderRuby(line.text)}${line.kind==='thought'?'）':''}</p><div class="demo-controls"><small>${index+1} / ${total}</small><button data-action="demo-next">${index===total-1?'進む':'次へ'}</button></div></div></section>`;
+ return `<section class="scenario-demo" style="background-image:linear-gradient(#0d101622,#0d101644),url('${background}')"><button class="demo-skip quiet" data-action="demo-skip" aria-label="デモをスキップ">スキップ</button><div class="demo-stage ${actors.length>1?'demo-stage--duo':''}">${actors.map(({ch,expression,active})=>`<img class="demo-actor ${active?'is-speaking':''}" src="${scenarioArt(ch.id,expression)}" alt="${ch.mark}の立ち絵">`).join('')}${(line.popup==='kit'||line.speaker==='キット')?'<div class="demo-item-popup" role="group" aria-label="戒律決闘のキット"><img src="assets/images/items/kit.png" alt="ルクシフォリアの教皇庁から届いた戒律決闘のキット"><button class="quiet" data-action="close-demo-item" aria-label="キット画像を閉じる">×</button></div>':''}</div><div class="demo-dialogue"><div class="demo-speaker">${speakerMarkup(line.speaker)}</div><p class="${line.kind==='thought'?'demo-thought':line.kind==='sound'?'demo-sound':''}">${line.kind==='thought'?'（':''}${renderRuby(line.text)}${line.kind==='thought'?'）':''}</p><div class="demo-controls"><small>${index+1} / ${total}</small><button data-action="demo-next">${index===total-1?'進む':'次へ'}</button></div></div></section>`;
 }
 export function tutorialPanel(guide){const step=guide.step;if(guide.free)return '';return `<aside class="tutorial-panel${step.roles?' tutorial-panel--roles':''}" aria-label="チュートリアル" aria-live="polite"><div class="tutorial-panel-heading"><strong>${step.speaker?speakerMarkup(step.speaker):'チュートリアル'}</strong><span>${guide.index+1} / ${guide.steps.length-1}</span></div><div class="tutorial-panel-body"${step.roles?' tabindex="0" role="region" aria-label="役一覧（スクロールできます）"':''}><p>${renderRuby(step.text)}</p>${step.roles?`<table><thead><tr><th>役</th><th>配列</th><th>ダメージ</th></tr></thead><tbody>${ROLE_DEFS.map(role=>`<tr><td>${role.name}</td><td>${role.pattern}</td><td>${role.damage}</td></tr>`).join('')}</tbody></table>`:''}</div>${step.action==='next'?'<button data-action="tutorial-next">次へ</button>':''}</aside>`;}
 export function markTutorial(root,guide){

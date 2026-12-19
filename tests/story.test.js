@@ -22,7 +22,12 @@ test('scenario victories offer rematch and explicit progression, but losses and 
 test('supplied Asin vs Maki story retains background, internal thoughts, sound and every spoken line',async()=>{
  const chapter=await loadStory('asin',async path=>({ok:true,text:async()=>readFileSync(path,'utf8')}));
  assert.equal(chapter.player,'asin');assert.equal(chapter.opponent,'maki');
- assert(chapter.opening.length>25);assert.equal(chapter.ending.length,10);
+ assert(chapter.opening.length>25);assert.equal(chapter.ending.length,12);
+ assert.equal(chapter.ending[10].speaker,'キット');
+ assert.equal(chapter.ending[10].kind,'speech');
+ assert.equal(chapter.ending[11].text,'おや、もう大会が始まっているようですね？');
+ assert.equal(chapter.ending[11].expression,'はてな');
+ assert(scenarioArt('asin',chapter.ending[11].expression).endsWith('asin_hatena.png'));
  assert(chapter.opening.some(line=>line.kind==='thought'));
  assert(chapter.opening.some(line=>line.kind==='sound'&&line.text==='ガッ'));
  assert(chapter.opening.every(line=>line.background==='church'));
