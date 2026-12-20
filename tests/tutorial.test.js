@@ -19,7 +19,7 @@ test('scenario loader reads the three supplied UTF-8 files and separates stage d
  assert.deepEqual(parseDialogue('惡「ん？」はてな\nフィールドを押す'),[{speaker:'惡',text:'ん？',expression:'はてな'}]);
  assert.equal(content.ending[1].text,'それではうちの部下たちにもやり方を教えてあげましょう');
  assert.equal(content.ending[1].expression,'にっこり');
- assert(dialogueView(content.ending[1],1,2).includes('asin_nikkori.png'));
+ assert(dialogueView(content.ending[1],1,2).includes('smile.png'));
 });
 test('missing scenarios report a recoverable loading error',async()=>{
  await assert.rejects(loadTutorial(async()=>({ok:false})),/シナリオを読み込めません/);
@@ -67,7 +67,7 @@ test('home has three mode buttons, story selects only the player, dialogue uses 
  const home=homeMenu();for(const name of ['チュートリアル','ストーリー','フリー対戦'])assert(home.includes(name));
  const story=storySelection('asin');assert.equal((story.match(/data-character=/g)||[]).length,6);assert(!story.includes('data-side="cpu"'));assert(story.includes('このキャラクターにする'));assert(!story.includes('story-pending'));
  assert(dialogueView({speaker:'惡',text:'<テスト>',expression:'はてな'},0,2).includes('&lt;テスト&gt;'));
- assert.equal(scenarioArt('asin','はてな'),'assets/images/temporary/asin_hatena.png');
- assert.equal(scenarioArt('asin','にっこり'),'assets/images/temporary/asin_nikkori.png');
+ assert.equal(scenarioArt('asin','はてな'),'assets/images/character/asin/question.png');
+ assert.equal(scenarioArt('asin','にっこり'),'assets/images/character/asin/smile.png');
  assert.equal(TUTORIAL_PATH,'scenario/00_チュートリアル/');
 });

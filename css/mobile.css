@@ -80,7 +80,7 @@ button { touch-action:manipulation; }
  .in-battle .hand .card .rule-box { padding:4px; }
  .in-battle .hand .card .rule-box .rule-name { font-size:10px; padding-bottom:3px; margin-bottom:3px; }
  .in-battle .hand .card .rule-box .rule-description { font-size:10px; line-height:1.4; }
- .in-battle .field-frame { padding:3px; grid-template-rows:12px minmax(0,1fr); gap:2px; }
+ .in-battle .field-frame { padding:3px; grid-template-rows:minmax(0,1fr); gap:0; }
  .in-battle .section-label { font-size:8px; line-height:12px; letter-spacing:1px; }
  .in-battle .field { padding:2px; gap:3px; }
  .field-slots { inset:2px; gap:3px; }
@@ -142,14 +142,14 @@ button { touch-action:manipulation; }
 /* On phones, prioritize a tall, five-card hand over the illustration and card ratio. */
 @media(pointer:coarse), (orientation:landscape) and (max-height:600px) and (max-width:1200px) {
  .in-battle .angel-art { display:none; }
- .in-battle .horizontal-arena > .zone { grid-template-rows:90px minmax(0,1fr) clamp(105px,18vh,170px); }
+ .in-battle .horizontal-arena > .zone { grid-template-rows:90px minmax(0,1fr) calc(clamp(105px,18vh,170px) - 14px); }
  .in-battle .hand,.in-battle .cpu-hand { gap:4px; padding:4px 2px; align-items:stretch; }
  .in-battle .hand .card,.in-battle .cpu-hand .back { flex:0 0 calc((100% - 16px) / 5); width:calc((100% - 16px) / 5); min-width:0; height:100%; aspect-ratio:auto; padding:2px; }
  .in-battle .hand .card .color-name { margin-bottom:3px; }
  .in-battle .hand .card .rule-box { padding:3px 1px; }
 }
 @media(orientation:landscape) and (max-height:600px) and (max-width:1200px) {
- .in-battle .horizontal-arena > .zone { grid-template-rows:62px minmax(0,1fr) clamp(72px,22dvh,105px); }
+ .in-battle .horizontal-arena > .zone { grid-template-rows:62px minmax(0,1fr) calc(clamp(72px,22dvh,105px) - 14px); }
 }
 /* Tablet viewports keep the illustration even when using touch input. */
 @media(pointer:coarse) and (min-width:700px) and (min-height:600px) {

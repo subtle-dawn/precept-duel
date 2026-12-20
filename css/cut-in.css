@@ -1,0 +1,13 @@
+.ability-cut-in { background:#080b1455; backdrop-filter:blur(2px); }
+.ability-cut-in-panel { position:relative; width:100vw; height:48dvh; max-height:420px; }
+.ability-cut-in-band { position:absolute; inset:0; background:linear-gradient(100deg,#57365af5,#191526ed); clip-path:polygon(0 0,100% 32%,100% 68%,0 100%); }
+.from-opponent .ability-cut-in-band { background:linear-gradient(260deg,#57365af5,#191526ed); clip-path:polygon(0 32%,100% 0,100% 100%,0 68%); }
+.ability-cut-in-content { position:absolute; inset:0; }
+.ability-cut-in-art { position:absolute; left:32%; width:36%; top:-40%; bottom:16%; overflow:hidden; }
+.ability-cut-in-art img { display:block; width:100%; height:100%; object-fit:contain; object-position:center bottom; filter:drop-shadow(0 0 12px #fff7); }
+.ability-cut-in-title { position:absolute; z-index:3; top:20%; left:3%; width:28%; margin:0; text-align:center; color:#ffe6af; font-size:clamp(22px,3.5vw,54px); text-shadow:0 2px 5px #000,0 0 16px #000; }
+.ability-cut-in-quote { position:absolute; z-index:3; left:70%; right:3%; top:50%; transform:translateY(-50%); margin:0; text-align:center; color:#fff1cc; font-size:clamp(16px,2.3vw,32px); line-height:1.5; text-shadow:0 2px 5px #000,0 0 10px #000; }
+.ability-cut-in-description { position:absolute; z-index:3; left:3%; width:28%; top:53%; margin:0; color:#fff0d8; font-size:clamp(12px,1.6vw,22px); line-height:1.7; text-align:center; }
+.from-opponent .ability-cut-in-title { left:auto; right:3%; }
+.from-opponent .ability-cut-in-quote { left:3%; right:70%; }
+.from-opponent .ability-cut-in-description { left:auto; right:3%; }

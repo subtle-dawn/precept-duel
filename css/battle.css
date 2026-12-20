@@ -120,6 +120,11 @@
 .retiring-precept p { font-size:14px; margin:6px 0 0; }
 .ability-reveal { position:fixed; inset:0; z-index:20; overflow:hidden; display:grid; place-items:center; background:radial-gradient(ellipse,#403052e8,#080b14ed); backdrop-filter:blur(4px); }
 .ability-reveal-panel { position:relative; z-index:1; text-align:center; padding:30px; }
+.ability-reveal-panel:has(.ability-character-image) { display:flex; align-items:center; justify-content:center; gap:clamp(12px,3vw,48px); width:min(1100px,96vw); max-height:94dvh; padding:12px; }
+.ability-character-image { width:clamp(100px,32vw,420px); height:75dvh; object-fit:contain; min-width:0; }
+.ability-reveal-words { min-width:0; flex:1; max-height:88dvh; overflow:auto; }
+.ability-character-quote { color:#fff0cb; font-size:clamp(20px,3vw,38px); line-height:1.8; margin:12px 0; text-shadow:0 2px 10px #000; }
+@media (orientation:portrait) and (max-width:600px) { .ability-reveal-panel:has(.ability-character-image) { flex-direction:column; } .ability-character-image { height:40dvh; width:70vw; } .ability-reveal-words { flex:0 1 auto; } }
 .ability-reveal-panel h2 { color:#ffe6af; font-size:clamp(36px,6vw,78px); margin:16px 0; letter-spacing:.12em; text-shadow:0 0 28px #c7a0fa99; }
 .ability-sigil { position:absolute; color:#d6b878; font-size:clamp(260px,50vw,550px); line-height:1; text-shadow:0 0 50px #bb8ff199; }
 .in-battle .ability-button[data-charged="true"],.in-battle .ability-button[data-charged="true"]:disabled { opacity:1; color:#ffe8b7; border-color:#f2cc83; background:#c5a76a22; box-shadow:0 0 13px #e6bc7280,inset 0 0 9px #e6bc7230; text-shadow:0 0 8px #e6bc7280; }

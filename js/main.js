@@ -1,27 +1,31 @@
-import {storyChapter} from './story.js?v=20261221-2';
-import {DEFAULT_FREE_OPTIONS,freeOptionsView,applyFreeOptions,normalizeFreeOptions} from './free-options.js?v=20261221-2';
-import {SCENE_BACKGROUNDS} from './scenario.js?v=20261221-2';
-import {storyOpponents,readProgress,unlockedOpponent,clearStory,canStartStory} from './story.js?v=20261221-2';
-import {canContinueScenario} from './scenario.js?v=20261221-2';
-import {DEFAULT_DIFFICULTY,applyDifficulty,actionWarnings,installDifficultyPicker} from './difficulty.js?v=20261221-2';
-import {ruleLimit} from './rules.js?v=20261221-2';
-import {loadStory} from './story.js?v=20261221-2';
-import {renderRuby} from './text.js?v=20261221-2';
-import {loadTutorial,TutorialGuide} from './tutorial.js?v=20261221-2';
-import {installTutorialHints} from './tutorial-hints.js?v=20261221-2';
-import {homeMenu,storySelection,dialogueView,tutorialPanel,markTutorial,updateStoryAvailability,opponentList,storyOpponentScreen} from './menu.js?v=20261221-2';
-import {installOrientation} from './orientation.js?v=20261221-2';
-import {installCardInspector} from './card-inspector.js?v=20261221-2';
-import {resolveDrop} from './input.js?v=20261221-2';
-import {CONFIG,COLORS} from './config.js?v=20261221-2';
-import {createGame,playCard,ability,finish,log} from './game.js?v=20261221-2';
-import {cpuTurn,evaluateActions} from './cpu.js?v=20261221-2';
-import {makeCard} from './cards.js?v=20261221-2';
-import {selection,updateSelection,battle,result,help} from './ui.js?v=20261221-2';
-import {AudioManager} from './audio.js?v=20261221-2';
-import {BattleEffects,initialFields} from './effects.js?v=20261221-2';
+import {captureGauges,restoreGauges} from './gauge-animation.js?v=20261221-17';
+import {StoryAbilityDialogue} from './story-ability-dialogue.js?v=20261221-17';
+import {storyChapter} from './story.js?v=20261221-17';
+import {DEFAULT_FREE_OPTIONS,freeOptionsView,applyFreeOptions,normalizeFreeOptions} from './free-options.js?v=20261221-17';
+import {SCENE_BACKGROUNDS} from './scenario.js?v=20261221-17';
+import {storyOpponents,readProgress,unlockedOpponent,clearStory,canStartStory} from './story.js?v=20261221-17';
+import {canContinueScenario} from './scenario.js?v=20261221-17';
+import {DEFAULT_DIFFICULTY,applyDifficulty,actionWarnings,installDifficultyPicker} from './difficulty.js?v=20261221-17';
+import {ruleLimit} from './rules.js?v=20261221-17';
+import {loadStory} from './story.js?v=20261221-17';
+import {renderRuby} from './text.js?v=20261221-17';
+import {loadTutorial,TutorialGuide} from './tutorial.js?v=20261221-17';
+import {installTutorialHints} from './tutorial-hints.js?v=20261221-17';
+import {homeMenu,storySelection,dialogueView,tutorialPanel,markTutorial,updateStoryAvailability,opponentList,storyOpponentScreen} from './menu.js?v=20261221-17';
+import {installOrientation} from './orientation.js?v=20261221-17';
+import {installCardInspector} from './card-inspector.js?v=20261221-17';
+import {resolveDrop} from './input.js?v=20261221-17';
+import {CONFIG,COLORS} from './config.js?v=20261221-17';
+import {createGame,playCard,ability,finish,log} from './game.js?v=20261221-17';
+import {cpuTurn,evaluateActions} from './cpu.js?v=20261221-17';
+import {makeCard} from './cards.js?v=20261221-17';
+import {selection,updateSelection,battle,result,help} from './ui.js?v=20261221-17';
+import {AudioManager} from './audio.js?v=20261221-17';
+import {BattleEffects,initialFields} from './effects.js?v=20261221-17';
 const app=document.querySelector('#app'),audio=new AudioManager();
 const effects=new BattleEffects(audio);
+const abilityDialogue=new StoryAbilityDialogue();
+effects.beforeAbility=event=>abilityDialogue.beforeAbility(event,mode,storyContent?.abilityLines);
 const tutorialHints=installTutorialHints();
 let revision=0;let freeOptions={...DEFAULT_FREE_OPTIONS};
 const storyProgress=readProgress();let storyOpponent='maki';
@@ -37,11 +41,13 @@ function syncDifficulty(blocked=orientation.blocked){difficultyPicker.sync(scree
 document.querySelector('#rule-help').innerHTML=help();
 function scheduleCpu(){clearTimeout(timer);timer=null;if(screen==='battle'&&!view.difficultyPending&&!orientation.blocked&&!view.animating&&(state.active===1||view.auto))timer=setTimeout(()=>{timer=null;view.evaluations=tutorial&&!tutorial.free?(tutorial.cpuTurn(state),[]):cpuTurn(state,state.active);view.card=null;view.role=null;render();},view.auto?250:CONFIG.cpuDelay);}
 async function render(){
+ abilityDialogue.cancel();
  inspector.close();clearTimeout(timer);const current=++revision;effects.cancel();effects.captureOrigins();
  const events=screen==='battle'?state.events.splice(0):[];
- view.hands={};for(const event of events)if(event.handBefore&&!view.hands[event.index])view.hands[event.index]=event.handBefore;view.lp={};for(const event of events)if(event.lpBefore!==undefined){const target=event.type==='attack'?1-event.index:event.index;if(view.lp[target]===undefined)view.lp[target]=event.lpBefore;}view.counts=events.find(e=>e.countsBefore)?.countsBefore||null;view.pendingDraws=new Set(events.filter(e=>e.type==='turn'&&e.card).map(e=>e.card.id));view.animating=events.length>0;view.rules=events.find(e=>e.rulesBefore)?.rulesBefore||null;view.fields=initialFields(events);
+ view.abilityPlayers=events.find(e=>e.abilityBefore)?.abilityBefore||null;view.hands={};for(const event of events)if(event.handBefore&&!view.hands[event.index])view.hands[event.index]=event.handBefore;view.lp={};for(const event of events)if(event.lpBefore!==undefined){const target=event.type==='attack'?1-event.index:event.index;if(view.lp[target]===undefined)view.lp[target]=event.lpBefore;}view.counts=events.find(e=>e.countsBefore)?.countsBefore||null;view.pendingDraws=new Set(events.filter(e=>e.type==='turn'&&e.card).map(e=>e.card.id));view.animating=events.length>0;view.rules=events.find(e=>e.rulesBefore)?.rulesBefore||null;view.fields=initialFields(events);
 
  const paint=()=>{
+ const previousGauges=captureGauges(app);
   document.body.classList.toggle('in-result',screen==='result');
   document.body.classList.toggle('in-battle',screen==='battle');
   document.body.classList.toggle('in-home',!['battle','result'].includes(screen));
@@ -56,6 +62,7 @@ async function render(){
   if(screen==='battle'&&tutorial&&!view.animating){tutorial.prepare(state);if(tutorial.step.action==='difficulty')view.difficultyPending=true;}
   if(state){effects.maxRules=ruleLimit(state);effects.hpLimits=state.players.map(player=>player.maxHp??CONFIG.hp);}
   app.innerHTML=screen==='home'?homeMenu():screen==='free-options'?freeOptionsView(freeOptions):screen==='select'?selection(player,cpu):screen==='story'?storySelection(storyPlayer):screen==='story-opponents'?storyOpponentScreen(storyPlayer,storyProgress,storyOpponent):screen==='demo'?dialogueView(demoLines[demoIndex],demoIndex,demoLines.length,{lines:demoLines,cast:mode==='story'?[storyContent.player,storyContent.opponent]:['asin']}):screen==='loading'?'<p class="mode-message" role="status">シナリオを読み込んでいます…</p>':screen==='load-error'?'<section class="mode-message"><p role="alert"></p><button data-action="retry-scenario">再試行</button><button class="quiet" data-action="home">ホームへ戻る</button></section>':screen==='result'?result(state,mode):battle(state,view)+(tutorial&&!view.animating&&state.active===0&&state.winner===null?tutorialPanel(tutorial):'');
+  if(screen==='battle')restoreGauges(app,previousGauges);
   if(screen==='load-error')app.querySelector('p').textContent=loadError;
   if(screen==='battle'){syncTargets();if(tutorial&&!view.animating&&state.active===0)markTutorial(app,tutorial);}
   if(screen==='story-opponents')syncStoryList();
@@ -63,14 +70,15 @@ async function render(){
   syncDifficulty();
  };
  paint();
+ effects.afterAbility=async event=>{if(event.abilityAfter){view.abilityPlayers=event.abilityAfter;paint();const gauges=app.querySelectorAll('.profile-gauges');await Promise.all([...gauges].map(node=>effects.animate(node,[{opacity:1},{opacity:1}],500,{keepDuration:true})));}};
  if(events.length)await effects.run(events);
  if(current!==revision)return;
- view.animating=false;view.fields=null;view.rules=null;view.pendingDraws=null;view.counts=null;view.lp=null;view.hands=null;
+ view.abilityPlayers=null;view.animating=false;view.fields=null;view.rules=null;view.pendingDraws=null;view.counts=null;view.lp=null;view.hands=null;
  if(state&&screen==='battle'&&state.winner!==null){if(mode==='story'&&state.winner===0)clearStory(storyProgress,storyContent.player,storyContent.opponent);screen='result';audio.stopBGM();document.body.classList.remove('in-battle');}
  paint();
  scheduleCpu();
 }
-function start(){state=createGame(mode==='tutorial'?'asin':mode==='story'?storyContent.player:player,mode==='tutorial'?'asin':mode==='story'?storyContent.opponent:cpu);if(mode==='free')applyFreeOptions(state,freeOptions);tutorial=mode==='tutorial'?new TutorialGuide(tutorialContent):null;if(tutorial)tutorial.initialize(state);screen='battle';view.difficultyPending=mode!=='tutorial';orientation.setActive(true);void orientation.enter();Object.assign(view,{card:null,role:null,target:null,targeting:false,auto:false,evaluations:[]});if(mode==='free'&&freeOptions.bgm==='none')audio.stop();else audio.play(mode==='free'&&freeOptions.bgm!=='auto'?freeOptions.bgm:mode==='tutorial'?'asin':mode==='story'?storyContent.opponent:cpu);render();}
+function start(){abilityDialogue.reset();state=createGame(mode==='tutorial'?'asin':mode==='story'?storyContent.player:player,mode==='tutorial'?'asin':mode==='story'?storyContent.opponent:cpu);if(mode==='free')applyFreeOptions(state,freeOptions);tutorial=mode==='tutorial'?new TutorialGuide(tutorialContent):null;if(tutorial)tutorial.initialize(state);screen='battle';view.difficultyPending=mode!=='tutorial';orientation.setActive(true);void orientation.enter();Object.assign(view,{card:null,role:null,target:null,targeting:false,auto:false,evaluations:[]});if(mode==='free'&&freeOptions.bgm==='none')audio.stop();else audio.play(mode==='free'&&freeOptions.bgm!=='auto'?freeOptions.bgm:mode==='tutorial'?'asin':mode==='story'?storyContent.opponent:cpu);render();}
 
 function goHome(){navigation++;screen='home';mode='free';tutorial=null;view.auto=false;audio.stop();render();}
 async function enterTutorial(){
@@ -89,7 +97,7 @@ function playPlayerCard(id,type,targetId=null){
  if(tutorial&&!tutorial.free)tutorial.played();
  return true;
 }
-function cast(force=false){const a=state.players[state.active];if(a.character==='mizumi'){if(!a.field.length){log(state,'色仕掛けには自分の場のカードが必要です。');return;}if(force){ability(state,state.active,{cardId:a.field[0].id,color:COLORS[(COLORS.findIndex(c=>c.id===a.field[0].color)+1)%6].id},true);}else{view.target=null;view.targeting=true;}}else ability(state,state.active,{},force);}
+function cast(force=false){const a=state.players[state.active];if(a.character==='mizumi'){if(!a.field.length){log(state,'色仕掛けには自分のフィールドのカードが必要です。');return;}if(force){ability(state,state.active,{cardId:a.field[0].id,color:COLORS[(COLORS.findIndex(c=>c.id===a.field[0].color)+1)%6].id},true);}else{view.target=null;view.targeting=true;}}else ability(state,state.active,{},force);}
 
 app.addEventListener('click',e=>{if(view.animating||view.difficultyPending||orientation.blocked)return;const zone=e.target.closest('[data-drop]');if(zone&&!view.targeting&&view.card&&canDrag()){const action=resolveDrop(state,view.card,zone.dataset.drop,zone.dataset.field);if(action&&playPlayerCard(view.card,action.type,action.targetId)){Object.assign(view,{card:null,target:null,targeting:false});render();return;}}const el=e.target.closest('button');if(!el||el.disabled||view.animating)return;
  if(el.dataset.character){if(el.dataset.side==='story')storyPlayer=el.dataset.character;else if(el.dataset.side==='player')player=el.dataset.character;else cpu=el.dataset.character;updateSelection(app,el.dataset.character,el.dataset.side);if(el.dataset.side==='story'){storyOpponent=storyOpponents(storyPlayer).find(id=>!storyProgress[storyPlayer]?.includes(id))||storyOpponents(storyPlayer)[0];updateStoryAvailability(app,storyPlayer);syncStoryList();}return;}

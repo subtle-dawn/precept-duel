@@ -1,8 +1,8 @@
-import {CONFIG,COLORS} from './config.js?v=20261221-2';
-import {findRoles} from './roles.js?v=20261221-2';
-import {violations,ruleById} from './rules.js?v=20261221-2';
-import {character} from './characters.js?v=20261221-2';
-import {playCard,ability,endTurn} from './game.js?v=20261221-2';
+import {CONFIG,COLORS} from './config.js?v=20261221-17';
+import {findRoles} from './roles.js?v=20261221-17';
+import {violations,ruleById} from './rules.js?v=20261221-17';
+import {character} from './characters.js?v=20261221-17';
+import {playCard,ability,endTurn} from './game.js?v=20261221-17';
 function cost(s,a,type,card,active,position){return a.effects.immunity?0:violations(s,a,type,card,active,position).length*CONFIG.penalty*(a.effects.judgment?2:1);}
 export function evaluateActions(s,index,random=Math.random){
  const a=s.players[index],b=s.players[1-index],w={role:1,future:1,rule:1,random:0,...character(a.character).weights};

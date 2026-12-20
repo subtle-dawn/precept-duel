@@ -11,6 +11,6 @@ test('Asin vs Hisado loads the second chapter with exterior, expressions and kit
  for(const line of [...chapter.opening,...chapter.ending]){assert.equal(line.background,'outsideChurch');assert(!line.text.startsWith('BGM：'));}
  assert(existsSync(scenarioArt('hisado','あせり')));
  const kit=chapter.ending.find(line=>line.speaker==='キット');
- assert(dialogueView(kit,0,1).includes('items/kit.png'));
+ assert(dialogueView(kit,0,1).includes('item/kit.png'));
  assert(chapter.opening.some(line=>line.kind==='sound'&&line.text==='ジャン！'));
 });

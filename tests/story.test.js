@@ -27,7 +27,7 @@ test('supplied Asin vs Maki story retains background, internal thoughts, sound a
  assert.equal(chapter.ending[10].kind,'speech');
  assert.equal(chapter.ending[11].text,'おや、もう大会が始まっているようですね？');
  assert.equal(chapter.ending[11].expression,'はてな');
- assert(scenarioArt('asin',chapter.ending[11].expression).endsWith('asin_hatena.png'));
+ assert(scenarioArt('asin',chapter.ending[11].expression).endsWith('question.png'));
  assert(chapter.opening.some(line=>line.kind==='thought'));
  assert(chapter.opening.some(line=>line.kind==='sound'&&line.text==='ガッ'));
  assert(chapter.opening.every(line=>line.background==='church'));
@@ -38,7 +38,7 @@ test('supplied Asin vs Maki story retains background, internal thoughts, sound a
  const html=dialogueView(chapter.opening[0],0,chapter.opening.length,{lines:chapter.opening,cast:['asin','maki']});
  assert(html.includes('in_church.png'));assert(html.includes('demo-stage--duo'));
  assert(html.includes('<rt>マキ</rt>'));assert(html.includes('<rt>アシン</rt>'));
- assert(html.includes('asin.png'));assert(html.includes('maki.png'));
+ assert(html.includes('character/asin/normal.png'));assert(html.includes('character/maki/normal.png'));
 });
 test('ruby attaches to the intended kanji or Latin word and escapes all source HTML',()=>{
  const html=renderRuby('ゲーム・戒律決闘《プリセプト・デュエル》とLP《ライフポイント》');
@@ -62,7 +62,7 @@ test('only completed story chapter can start and character changes update the st
 test('expression assets, thoughts and dialogue background survive scene parsing',()=>{
  const lines=parseScenario('教会内\n惡（ああ）にっこり\nガッ\n魔「えっ」あせり');
  assert.equal(lines[0].kind,'thought');assert.equal(lines[1].kind,'sound');assert.equal(lines[2].expression,'あせり');
- assert(scenarioArt('asin','影').endsWith('asin_kage.png'));
- assert(scenarioArt('maki','おしとやか').endsWith('maki_oshitoyaka.png'));
+ assert(scenarioArt('asin','影').endsWith('shadow.png'));
+ assert(scenarioArt('maki','おしとやか').endsWith('demure.png'));
  assert(dialogueView(lines[0],0,3).includes('（ああ）'));
 });
