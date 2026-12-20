@@ -1,9 +1,9 @@
-import {canContinueScenario} from './scenario.js?v=20261220-29';
-import {colorizeRule} from './text.js?v=20261220-29';
-import {COLORS,CONFIG} from './config.js?v=20261220-29';
-import {CHARACTERS,character,hasActiveAbility,activeAbilityLabel} from './characters.js?v=20261220-29';
-import {RULES,ruleById,ruleLimit} from './rules.js?v=20261220-29';
-import {findRoles,ROLE_DEFS} from './roles.js?v=20261220-29';
+import {canContinueScenario} from './scenario.js?v=20261221-1';
+import {colorizeRule} from './text.js?v=20261221-1';
+import {COLORS,CONFIG} from './config.js?v=20261221-1';
+import {CHARACTERS,character,hasActiveAbility,activeAbilityLabel} from './characters.js?v=20261221-1';
+import {RULES,ruleById,ruleLimit} from './rules.js?v=20261221-1';
+import {findRoles,ROLE_DEFS} from './roles.js?v=20261221-1';
 export const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function help(){return `<p>手札・戒律一覧は長押しで詳細を大きく表示できます。PCはマウスの左ボタン、スマートフォンは指で約0.55秒押し続けてください。「閉じる」または背景を押すと戻ります。</p><p>双方LP ${CONFIG.hp}、手札${CONFIG.hand}枚。ターン開始に1枚引き、手札から1枚を自分のフィールドまたは中央の戒律一覧へドラッグ＆ドロップします。</p><p>役が完成すると自動で攻撃します。カードが消えた後に役が残る・新しく成立する場合は、続けて連鎖攻撃します。複数ある場合は最高威力の役を使い、同威力なら左側を優先します。攻撃に使ったカードは捨て札へ。カード使用後は連鎖が終わってから自動でターン終了します。アビリティはカードを使う前に発動してください。</p><table><tr><th>役</th><th>配列</th><th>威力</th></tr>${ROLE_DEFS.map(r=>`<tr><td>${r.name}</td><td>${r.pattern}</td><td>${r.damage}</td></tr>`).join('')}</table><p>異なる文字は異なる色。戒律は通常5件まで双方に適用され、上限を超えると最も古い戒律が廃止されます。対戦開始時の難易度設定で上限を3件に減らせます。違反1件につき${CONFIG.penalty}ダメージ。違反しても行動できますが、LPが0になるとそこで敗北します。</p><p>違反しなかった自分のターン終了時にAP（アビリティポイント） +${CONFIG.spGain}。100でアビリティを使用できます。場は最大${CONFIG.maxField}枚。自分の場が6枚ある時は、手札を場のカードに重ねて上書きできます。元のカードは墓地へ送られます。山札が尽きると捨て札を再利用します。</p>${RULES.map(r=>`<p><b>${r.name}</b>：${colorizeRule(r.description)}</p>`).join('')}`;}
 // Older cached entry modules still import title; keep them able to open the home screen.

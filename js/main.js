@@ -1,24 +1,24 @@
-import {DEFAULT_FREE_OPTIONS,freeOptionsView,applyFreeOptions,normalizeFreeOptions} from './free-options.js?v=20261220-29';
-import {SCENE_BACKGROUNDS} from './scenario.js?v=20261220-29';
-import {storyOpponents,readProgress,unlockedOpponent,clearStory,canStartStory} from './story.js?v=20261220-29';
-import {canContinueScenario} from './scenario.js?v=20261220-29';
-import {DEFAULT_DIFFICULTY,applyDifficulty,actionWarnings,installDifficultyPicker} from './difficulty.js?v=20261220-29';
-import {ruleLimit} from './rules.js?v=20261220-29';
-import {loadStory} from './story.js?v=20261220-29';
-import {renderRuby} from './text.js?v=20261220-29';
-import {loadTutorial,TutorialGuide} from './tutorial.js?v=20261220-29';
-import {installTutorialHints} from './tutorial-hints.js?v=20261220-29';
-import {homeMenu,storySelection,dialogueView,tutorialPanel,markTutorial,updateStoryAvailability,opponentList,storyOpponentScreen} from './menu.js?v=20261220-29';
-import {installOrientation} from './orientation.js?v=20261220-29';
-import {installCardInspector} from './card-inspector.js?v=20261220-29';
-import {resolveDrop} from './input.js?v=20261220-29';
-import {CONFIG,COLORS} from './config.js?v=20261220-29';
-import {createGame,playCard,ability,finish,log} from './game.js?v=20261220-29';
-import {cpuTurn,evaluateActions} from './cpu.js?v=20261220-29';
-import {makeCard} from './cards.js?v=20261220-29';
-import {selection,updateSelection,battle,result,help} from './ui.js?v=20261220-29';
-import {AudioManager} from './audio.js?v=20261220-29';
-import {BattleEffects,initialFields} from './effects.js?v=20261220-29';
+import {DEFAULT_FREE_OPTIONS,freeOptionsView,applyFreeOptions,normalizeFreeOptions} from './free-options.js?v=20261221-1';
+import {SCENE_BACKGROUNDS} from './scenario.js?v=20261221-1';
+import {storyOpponents,readProgress,unlockedOpponent,clearStory,canStartStory} from './story.js?v=20261221-1';
+import {canContinueScenario} from './scenario.js?v=20261221-1';
+import {DEFAULT_DIFFICULTY,applyDifficulty,actionWarnings,installDifficultyPicker} from './difficulty.js?v=20261221-1';
+import {ruleLimit} from './rules.js?v=20261221-1';
+import {loadStory} from './story.js?v=20261221-1';
+import {renderRuby} from './text.js?v=20261221-1';
+import {loadTutorial,TutorialGuide} from './tutorial.js?v=20261221-1';
+import {installTutorialHints} from './tutorial-hints.js?v=20261221-1';
+import {homeMenu,storySelection,dialogueView,tutorialPanel,markTutorial,updateStoryAvailability,opponentList,storyOpponentScreen} from './menu.js?v=20261221-1';
+import {installOrientation} from './orientation.js?v=20261221-1';
+import {installCardInspector} from './card-inspector.js?v=20261221-1';
+import {resolveDrop} from './input.js?v=20261221-1';
+import {CONFIG,COLORS} from './config.js?v=20261221-1';
+import {createGame,playCard,ability,finish,log} from './game.js?v=20261221-1';
+import {cpuTurn,evaluateActions} from './cpu.js?v=20261221-1';
+import {makeCard} from './cards.js?v=20261221-1';
+import {selection,updateSelection,battle,result,help} from './ui.js?v=20261221-1';
+import {AudioManager} from './audio.js?v=20261221-1';
+import {BattleEffects,initialFields} from './effects.js?v=20261221-1';
 const app=document.querySelector('#app'),audio=new AudioManager();
 const effects=new BattleEffects(audio);
 const tutorialHints=installTutorialHints();
@@ -51,6 +51,7 @@ async function render(){
   app.setAttribute('aria-label',({home:'ホーム',select:'フリー対戦 キャラクター選択',story:'ストーリー キャラクター選択','story-opponents':'ストーリー選択',demo:'シナリオ',battle:mode==='tutorial'?'チュートリアル対戦':mode==='story'?'ストーリー対戦':'フリー対戦',result:'リザルト'})[screen]||'シナリオ読み込み');
   orientation.setActive(screen==='battle');
   app.style.backgroundImage=screen==='battle'&&mode==='free'&&freeOptions.background!=='none'?"linear-gradient(#0d101655,#0d101655),url('"+SCENE_BACKGROUNDS[freeOptions.background]+"')":'';
+  if(screen==='battle'&&mode==='story'){const background=SCENE_BACKGROUNDS[storyContent.opening[0].background];if(background)app.style.backgroundImage="linear-gradient(#0d101655,#0d101655),url('"+background+"')";}
   if(screen==='battle'&&tutorial&&!view.animating){tutorial.prepare(state);if(tutorial.step.action==='difficulty')view.difficultyPending=true;}
   if(state){effects.maxRules=ruleLimit(state);effects.hpLimits=state.players.map(player=>player.maxHp??CONFIG.hp);}
   app.innerHTML=screen==='home'?homeMenu():screen==='free-options'?freeOptionsView(freeOptions):screen==='select'?selection(player,cpu):screen==='story'?storySelection(storyPlayer):screen==='story-opponents'?storyOpponentScreen(storyPlayer,storyProgress,storyOpponent):screen==='demo'?dialogueView(demoLines[demoIndex],demoIndex,demoLines.length,{lines:demoLines,cast:mode==='story'?[storyContent.player,storyContent.opponent]:['asin']}):screen==='loading'?'<p class="mode-message" role="status">シナリオを読み込んでいます…</p>':screen==='load-error'?'<section class="mode-message"><p role="alert"></p><button data-action="retry-scenario">再試行</button><button class="quiet" data-action="home">ホームへ戻る</button></section>':screen==='result'?result(state,mode):battle(state,view)+(tutorial&&!view.animating&&state.active===0&&state.winner===null?tutorialPanel(tutorial):'');

@@ -1,7 +1,7 @@
-import {CONFIG} from './config.js?v=20261220-29';
-import {ruleLimit,violations} from './rules.js?v=20261220-29';
-import {findRoles} from './roles.js?v=20261220-29';
-import {resolveDrop} from './input.js?v=20261220-29';
+import {CONFIG} from './config.js?v=20261221-1';
+import {ruleLimit,violations} from './rules.js?v=20261221-1';
+import {findRoles} from './roles.js?v=20261221-1';
+import {resolveDrop} from './input.js?v=20261221-1';
 
 export const DEFAULT_DIFFICULTY={reduceRules:true,warnViolations:true,boostLp:true};
 export function applyDifficulty(state,settings){

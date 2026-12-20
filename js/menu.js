@@ -1,11 +1,11 @@
-import {storyOpponents,unlockedOpponent} from './story.js?v=20261220-29';
-import {canStartStory,STORY_CHAPTERS,STORY_DESCRIPTIONS} from './story.js?v=20261220-29';
-import {SCENE_BACKGROUNDS} from './scenario.js?v=20261220-29';
-import {CHARACTERS,character} from './characters.js?v=20261220-29';
-import {escapeHTML,renderRuby} from './text.js?v=20261220-29';
-import {ROLE_DEFS} from './roles.js?v=20261220-29';
+import {storyOpponents,unlockedOpponent} from './story.js?v=20261221-1';
+import {canStartStory,STORY_CHAPTERS,STORY_DESCRIPTIONS} from './story.js?v=20261221-1';
+import {SCENE_BACKGROUNDS} from './scenario.js?v=20261221-1';
+import {CHARACTERS,character} from './characters.js?v=20261221-1';
+import {escapeHTML,renderRuby} from './text.js?v=20261221-1';
+import {ROLE_DEFS} from './roles.js?v=20261221-1';
 
-export function scenarioArt(id,expression){const variants={asin:{'はてな':'asin_hatena','にっこり':'asin_nikkori','影':'asin_kage'},maki:{'あせり':'maki_aseri','おしとやか':'maki_oshitoyaka'}};const file=variants[id]?.[expression];return file?'assets/images/temporary/'+file+'.png':character(id).image;}
+export function scenarioArt(id,expression){const variants={asin:{'はてな':'asin_hatena','にっこり':'asin_nikkori','影':'asin_kage'},hisado:{'あせり':'hisado_aseri'},maki:{'あせり':'maki_aseri','おしとやか':'maki_oshitoyaka'}};const file=variants[id]?.[expression];return file?'assets/images/temporary/'+file+'.png':character(id).image;}
 
 export function speakerMarkup(mark){const ch=CHARACTERS.find(ch=>ch.mark===mark);return ch?renderRuby(ch.mark+'《'+ch.name+'》'):escapeHTML(mark);}
 export function updateStoryAvailability(root,id){const bio=root.querySelector('.story-description');if(bio)bio.textContent=STORY_DESCRIPTIONS[id];const ready=canStartStory(id),button=root.querySelector('[data-action="story-start"]');if(button){button.disabled=!ready;button.title=ready?'':'ストーリー本編は準備中です';}const status=root.querySelector('.story-pending');if(status)status.textContent=ready?STORY_CHAPTERS[id].title:'このキャラクターのストーリーは準備中です。';}
