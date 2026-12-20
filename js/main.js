@@ -1,27 +1,27 @@
-import {captureGauges,restoreGauges} from './gauge-animation.js?v=20261221-17';
-import {StoryAbilityDialogue} from './story-ability-dialogue.js?v=20261221-17';
-import {storyChapter} from './story.js?v=20261221-17';
-import {DEFAULT_FREE_OPTIONS,freeOptionsView,applyFreeOptions,normalizeFreeOptions} from './free-options.js?v=20261221-17';
-import {SCENE_BACKGROUNDS} from './scenario.js?v=20261221-17';
-import {storyOpponents,readProgress,unlockedOpponent,clearStory,canStartStory} from './story.js?v=20261221-17';
-import {canContinueScenario} from './scenario.js?v=20261221-17';
-import {DEFAULT_DIFFICULTY,applyDifficulty,actionWarnings,installDifficultyPicker} from './difficulty.js?v=20261221-17';
-import {ruleLimit} from './rules.js?v=20261221-17';
-import {loadStory} from './story.js?v=20261221-17';
-import {renderRuby} from './text.js?v=20261221-17';
-import {loadTutorial,TutorialGuide} from './tutorial.js?v=20261221-17';
-import {installTutorialHints} from './tutorial-hints.js?v=20261221-17';
-import {homeMenu,storySelection,dialogueView,tutorialPanel,markTutorial,updateStoryAvailability,opponentList,storyOpponentScreen} from './menu.js?v=20261221-17';
-import {installOrientation} from './orientation.js?v=20261221-17';
-import {installCardInspector} from './card-inspector.js?v=20261221-17';
-import {resolveDrop} from './input.js?v=20261221-17';
-import {CONFIG,COLORS} from './config.js?v=20261221-17';
-import {createGame,playCard,ability,finish,log} from './game.js?v=20261221-17';
-import {cpuTurn,evaluateActions} from './cpu.js?v=20261221-17';
-import {makeCard} from './cards.js?v=20261221-17';
-import {selection,updateSelection,battle,result,help} from './ui.js?v=20261221-17';
-import {AudioManager} from './audio.js?v=20261221-17';
-import {BattleEffects,initialFields} from './effects.js?v=20261221-17';
+import {captureGauges,restoreGauges} from './gauge-animation.js?v=20261221-18';
+import {StoryAbilityDialogue} from './story-ability-dialogue.js?v=20261221-18';
+import {storyChapter} from './story.js?v=20261221-18';
+import {DEFAULT_FREE_OPTIONS,freeOptionsView,applyFreeOptions,normalizeFreeOptions} from './free-options.js?v=20261221-18';
+import {SCENE_BACKGROUNDS} from './scenario.js?v=20261221-18';
+import {storyOpponents,readProgress,unlockedOpponent,clearStory,canStartStory} from './story.js?v=20261221-18';
+import {canContinueScenario} from './scenario.js?v=20261221-18';
+import {DEFAULT_DIFFICULTY,applyDifficulty,actionWarnings,installDifficultyPicker} from './difficulty.js?v=20261221-18';
+import {ruleLimit} from './rules.js?v=20261221-18';
+import {loadStory} from './story.js?v=20261221-18';
+import {renderRuby} from './text.js?v=20261221-18';
+import {loadTutorial,TutorialGuide} from './tutorial.js?v=20261221-18';
+import {installTutorialHints} from './tutorial-hints.js?v=20261221-18';
+import {homeMenu,storySelection,dialogueView,tutorialPanel,markTutorial,updateStoryAvailability,opponentList,storyOpponentScreen} from './menu.js?v=20261221-18';
+import {installOrientation} from './orientation.js?v=20261221-18';
+import {installCardInspector} from './card-inspector.js?v=20261221-18';
+import {resolveDrop} from './input.js?v=20261221-18';
+import {CONFIG,COLORS} from './config.js?v=20261221-18';
+import {createGame,playCard,ability,finish,log} from './game.js?v=20261221-18';
+import {cpuTurn,evaluateActions} from './cpu.js?v=20261221-18';
+import {makeCard} from './cards.js?v=20261221-18';
+import {selection,updateSelection,battle,result,help} from './ui.js?v=20261221-18';
+import {AudioManager} from './audio.js?v=20261221-18';
+import {BattleEffects,initialFields} from './effects.js?v=20261221-18';
 const app=document.querySelector('#app'),audio=new AudioManager();
 const effects=new BattleEffects(audio);
 const abilityDialogue=new StoryAbilityDialogue();
@@ -61,7 +61,7 @@ async function render(){
   if(screen==='battle'&&mode==='story'){const background=SCENE_BACKGROUNDS[storyContent.opening[0].background];if(background)app.style.backgroundImage="linear-gradient(#0d101655,#0d101655),url('"+background+"')";}
   if(screen==='battle'&&tutorial&&!view.animating){tutorial.prepare(state);if(tutorial.step.action==='difficulty')view.difficultyPending=true;}
   if(state){effects.maxRules=ruleLimit(state);effects.hpLimits=state.players.map(player=>player.maxHp??CONFIG.hp);}
-  app.innerHTML=screen==='home'?homeMenu():screen==='free-options'?freeOptionsView(freeOptions):screen==='select'?selection(player,cpu):screen==='story'?storySelection(storyPlayer):screen==='story-opponents'?storyOpponentScreen(storyPlayer,storyProgress,storyOpponent):screen==='demo'?dialogueView(demoLines[demoIndex],demoIndex,demoLines.length,{lines:demoLines,cast:mode==='story'?[storyContent.player,storyContent.opponent]:['asin']}):screen==='loading'?'<p class="mode-message" role="status">シナリオを読み込んでいます…</p>':screen==='load-error'?'<section class="mode-message"><p role="alert"></p><button data-action="retry-scenario">再試行</button><button class="quiet" data-action="home">ホームへ戻る</button></section>':screen==='result'?result(state,mode):battle(state,view)+(tutorial&&!view.animating&&state.active===0&&state.winner===null?tutorialPanel(tutorial):'');
+  app.innerHTML=screen==='home'?homeMenu():screen==='free-options'?freeOptionsView(freeOptions):screen==='select'?selection(player,cpu):screen==='story'?storySelection(storyPlayer,storyProgress):screen==='story-opponents'?storyOpponentScreen(storyPlayer,storyProgress,storyOpponent):screen==='demo'?dialogueView(demoLines[demoIndex],demoIndex,demoLines.length,{lines:demoLines,cast:mode==='story'?[storyContent.player,storyContent.opponent]:['asin']}):screen==='loading'?'<p class="mode-message" role="status">シナリオを読み込んでいます…</p>':screen==='load-error'?'<section class="mode-message"><p role="alert"></p><button data-action="retry-scenario">再試行</button><button class="quiet" data-action="home">ホームへ戻る</button></section>':screen==='result'?result(state,mode):battle(state,view)+(tutorial&&!view.animating&&state.active===0&&state.winner===null?tutorialPanel(tutorial):'');
   if(screen==='battle')restoreGauges(app,previousGauges);
   if(screen==='load-error')app.querySelector('p').textContent=loadError;
   if(screen==='battle'){syncTargets();if(tutorial&&!view.animating&&state.active===0)markTutorial(app,tutorial);}

@@ -127,3 +127,6 @@ rt { font-size:.5em; font-style:normal; }
  .tutorial-hint-label { font-size:11px; padding:1px 4px; }
  .story-selection { gap:4px; }
 }
+
+.story-selection .character,.opponent-card { position:relative; }
+.story-clear-check { position:absolute; top:5px; right:5px; z-index:2; display:grid; place-items:center; width:24px; height:24px; border-radius:50%; background:#15392c; color:#a8f2bd; border:1px solid #a8f2bd; font-size:18px; line-height:1; pointer-events:none; }
