@@ -1,6 +1,6 @@
-import {CONFIG} from './config.js?v=20261221-1';
-import {BGM_TRACKS} from './audio.js?v=20261221-1';
-import {SCENE_BACKGROUNDS} from './scenario.js?v=20261221-1';
+import {CONFIG} from './config.js?v=20261221-2';
+import {BGM_TRACKS} from './audio.js?v=20261221-2';
+import {SCENE_BACKGROUNDS} from './scenario.js?v=20261221-2';
 export const FREE_BGM_LABELS={asin:'惡（アシン）',maki:'魔（マキ）',hisado:'煙（ヒサド）',mizumi:'淫（ミズミ）',hakuto:'酔（ハクト）',samina:'蔑（サミナ）',ecstasy:'レハシール'};
 export const DEFAULT_FREE_OPTIONS={bgm:'auto',background:'none',hp:100,maxRules:5,abilities:true,warnViolations:true};
 export function normalizeFreeOptions(value){const number=(n,f,min,max)=>Number.isFinite(Number(n))?Math.max(min,Math.min(max,Math.trunc(Number(n)))):f;return {bgm:value.bgm==='none'||value.bgm==='auto'||FREE_BGM_LABELS[value.bgm]?value.bgm:'auto',background:SCENE_BACKGROUNDS[value.background]?value.background:'none',hp:number(value.hp,CONFIG.hp,1,99999),maxRules:number(value.maxRules,CONFIG.maxRules,1,11),abilities:!!value.abilities,warnViolations:!!value.warnViolations};}

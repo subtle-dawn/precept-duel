@@ -1,4 +1,4 @@
-import {COLORS} from './config.js?v=20261221-1';
+import {COLORS} from './config.js?v=20261221-2';
 export const escapeHTML=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function renderRuby(value){
  const source=String(value),pattern=/(?:[｜|]([^｜|《》\n]+)|([一-龯々〆ヵヶA-Za-zＡ-Ｚａ-ｚ0-9０-９]+))《([^《》\n]+)》/g;

@@ -1,24 +1,25 @@
-import {DEFAULT_FREE_OPTIONS,freeOptionsView,applyFreeOptions,normalizeFreeOptions} from './free-options.js?v=20261221-1';
-import {SCENE_BACKGROUNDS} from './scenario.js?v=20261221-1';
-import {storyOpponents,readProgress,unlockedOpponent,clearStory,canStartStory} from './story.js?v=20261221-1';
-import {canContinueScenario} from './scenario.js?v=20261221-1';
-import {DEFAULT_DIFFICULTY,applyDifficulty,actionWarnings,installDifficultyPicker} from './difficulty.js?v=20261221-1';
-import {ruleLimit} from './rules.js?v=20261221-1';
-import {loadStory} from './story.js?v=20261221-1';
-import {renderRuby} from './text.js?v=20261221-1';
-import {loadTutorial,TutorialGuide} from './tutorial.js?v=20261221-1';
-import {installTutorialHints} from './tutorial-hints.js?v=20261221-1';
-import {homeMenu,storySelection,dialogueView,tutorialPanel,markTutorial,updateStoryAvailability,opponentList,storyOpponentScreen} from './menu.js?v=20261221-1';
-import {installOrientation} from './orientation.js?v=20261221-1';
-import {installCardInspector} from './card-inspector.js?v=20261221-1';
-import {resolveDrop} from './input.js?v=20261221-1';
-import {CONFIG,COLORS} from './config.js?v=20261221-1';
-import {createGame,playCard,ability,finish,log} from './game.js?v=20261221-1';
-import {cpuTurn,evaluateActions} from './cpu.js?v=20261221-1';
-import {makeCard} from './cards.js?v=20261221-1';
-import {selection,updateSelection,battle,result,help} from './ui.js?v=20261221-1';
-import {AudioManager} from './audio.js?v=20261221-1';
-import {BattleEffects,initialFields} from './effects.js?v=20261221-1';
+import {storyChapter} from './story.js?v=20261221-2';
+import {DEFAULT_FREE_OPTIONS,freeOptionsView,applyFreeOptions,normalizeFreeOptions} from './free-options.js?v=20261221-2';
+import {SCENE_BACKGROUNDS} from './scenario.js?v=20261221-2';
+import {storyOpponents,readProgress,unlockedOpponent,clearStory,canStartStory} from './story.js?v=20261221-2';
+import {canContinueScenario} from './scenario.js?v=20261221-2';
+import {DEFAULT_DIFFICULTY,applyDifficulty,actionWarnings,installDifficultyPicker} from './difficulty.js?v=20261221-2';
+import {ruleLimit} from './rules.js?v=20261221-2';
+import {loadStory} from './story.js?v=20261221-2';
+import {renderRuby} from './text.js?v=20261221-2';
+import {loadTutorial,TutorialGuide} from './tutorial.js?v=20261221-2';
+import {installTutorialHints} from './tutorial-hints.js?v=20261221-2';
+import {homeMenu,storySelection,dialogueView,tutorialPanel,markTutorial,updateStoryAvailability,opponentList,storyOpponentScreen} from './menu.js?v=20261221-2';
+import {installOrientation} from './orientation.js?v=20261221-2';
+import {installCardInspector} from './card-inspector.js?v=20261221-2';
+import {resolveDrop} from './input.js?v=20261221-2';
+import {CONFIG,COLORS} from './config.js?v=20261221-2';
+import {createGame,playCard,ability,finish,log} from './game.js?v=20261221-2';
+import {cpuTurn,evaluateActions} from './cpu.js?v=20261221-2';
+import {makeCard} from './cards.js?v=20261221-2';
+import {selection,updateSelection,battle,result,help} from './ui.js?v=20261221-2';
+import {AudioManager} from './audio.js?v=20261221-2';
+import {BattleEffects,initialFields} from './effects.js?v=20261221-2';
 const app=document.querySelector('#app'),audio=new AudioManager();
 const effects=new BattleEffects(audio);
 const tutorialHints=installTutorialHints();
@@ -78,7 +79,7 @@ async function enterTutorial(){
  catch(error){if(request!==navigation)return;audio.stopBGM();loadError=error.message;screen='load-error';render();}
 }
 async function enterStory(id=storyPlayer){
- const request=++navigation;mode='story';tutorial=null;view.auto=false;audio.playDemo();screen='loading';render();
+ const request=++navigation;mode='story';tutorial=null;view.auto=false;audio.play(storyChapter(id,storyOpponent)?.bgm||'demo');screen='loading';render();
  try{if(!unlockedOpponent(id,storyOpponent,storyProgress))throw Error('この対戦相手はまだ解禁されていません。');const content=await loadStory(id,fetch,storyOpponent);if(request!==navigation)return;storyContent=content;demoLines=content.opening;demoIndex=0;demoEnding=false;screen='demo';render();}
  catch(error){if(request!==navigation)return;audio.stopBGM();loadError=error.message;screen='load-error';render();}
 }
@@ -109,7 +110,7 @@ app.addEventListener('click',e=>{if(view.animating||view.difficultyPending||orie
  if(action==='retry-scenario'){if(mode==='story')void enterStory();else void enterTutorial();return;}
  if((action==='demo-next'||action==='demo-skip')&&screen==='demo'){if(action!=='demo-skip'&&demoIndex<demoLines.length-1){demoIndex++;render();}else if(demoEnding){tutorial=null;storyPlayer=mode==='story'?storyContent.player:'asin';screen=mode==='story'?'story-opponents':'story';storyOpponent=storyOpponents(storyPlayer).find(id=>!storyProgress[storyPlayer]?.includes(id))||storyOpponents(storyPlayer)[0];mode='story';audio.stopBGM();render();}else start();return;}
  if(action==='tutorial-next'&&screen==='battle'&&tutorial){tutorial.advance('next');render();return;}
- if(action==='result-next'&&screen==='result'&&canContinueScenario(mode,state.winner)){demoLines=(mode==='story'?storyContent:tutorialContent).ending;demoIndex=0;demoEnding=true;screen='demo';audio.playDemo();render();return;}
+ if(action==='result-next'&&screen==='result'&&canContinueScenario(mode,state.winner)){demoLines=(mode==='story'?storyContent:tutorialContent).ending;demoIndex=0;demoEnding=true;screen='demo';audio.play(mode==='story'?(storyContent.bgm||'demo'):'demo');render();return;}
  if(action==='start'&&mode==='free'&&screen==='select'){screen='free-options';render();return;}
  if(action==='free-options-back'){screen='select';render();return;}
  if(action==='free-options-start'){const form=app.querySelector('#free-options-form');if(!form.reportValidity())return;const values=new FormData(form);freeOptions=normalizeFreeOptions({bgm:values.get('bgm'),background:values.get('background'),hp:values.get('hp'),maxRules:values.get('maxRules'),abilities:values.has('abilities'),warnViolations:values.has('warnViolations')});start();return;}
