@@ -1,6 +1,6 @@
-import {CONFIG} from './config.js?v=20261221-18';
-import {playCard} from './game.js?v=20261221-18';
-import {parseScenario} from './scenario.js?v=20261221-18';
+import {CONFIG} from './config.js?v=20261222-1';
+import {playCard} from './game.js?v=20261222-1';
+import {parseScenario} from './scenario.js?v=20261222-1';
 
 export const TUTORIAL_PATH='scenario/00_チュートリアル/';
 export function parseDialogue(source){return source.split(/\r?\n/).map(line=>line.trim()).filter(Boolean).flatMap(line=>{

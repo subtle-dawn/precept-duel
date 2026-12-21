@@ -1,11 +1,11 @@
-import {storyOpponents,unlockedOpponent} from './story.js?v=20261221-18';
-import {canStartStory,STORY_CHAPTERS,STORY_DESCRIPTIONS} from './story.js?v=20261221-18';
-import {SCENE_BACKGROUNDS} from './scenario.js?v=20261221-18';
-import {CHARACTERS,character} from './characters.js?v=20261221-18';
-import {escapeHTML,renderRuby} from './text.js?v=20261221-18';
-import {ROLE_DEFS} from './roles.js?v=20261221-18';
+import {storyOpponents,unlockedOpponent} from './story.js?v=20261222-1';
+import {canStartStory,STORY_CHAPTERS,STORY_DESCRIPTIONS} from './story.js?v=20261222-1';
+import {SCENE_BACKGROUNDS} from './scenario.js?v=20261222-1';
+import {CHARACTERS,character} from './characters.js?v=20261222-1';
+import {escapeHTML,renderRuby} from './text.js?v=20261222-1';
+import {ROLE_DEFS} from './roles.js?v=20261222-1';
 
-export function scenarioArt(id,expression){const variants={asin:{'はてな':'asin_hatena','にっこり':'asin_nikkori','影':'asin_kage'},mizumi:{'笑顔':'mizumi_egao','悲しい':'mizumi_kanashii','焦り':'mizumi_aseri','あせり':'mizumi_aseri'},hisado:{'あせり':'hisado_aseri'},maki:{'あせり':'maki_aseri','おしとやか':'maki_oshitoyaka'}};const file=variants[id]?.[expression];return file?'assets/images/character/'+id+'/'+({asin_hatena:'question',asin_nikkori:'smile',asin_kage:'shadow',maki_aseri:'sweat',maki_oshitoyaka:'demure',hisado_aseri:'sweat',mizumi_aseri:'sweat',mizumi_egao:'smile',mizumi_kanashii:'sad'}[file])+'.png':character(id).image;}
+export function scenarioArt(id,expression){const extra={asin:{呆れ:"disappointment"},hakuto:{汗:"sweat",悲しい:"sad"}};if(extra[id]?.[expression])return `assets/images/character/${id}/${extra[id][expression]}.png`;const variants={asin:{'はてな':'asin_hatena','にっこり':'asin_nikkori','影':'asin_kage'},mizumi:{'笑顔':'mizumi_egao','悲しい':'mizumi_kanashii','焦り':'mizumi_aseri','あせり':'mizumi_aseri'},hisado:{'あせり':'hisado_aseri'},maki:{'あせり':'maki_aseri','おしとやか':'maki_oshitoyaka'}};const file=variants[id]?.[expression];return file?'assets/images/character/'+id+'/'+({asin_hatena:'question',asin_nikkori:'smile',asin_kage:'shadow',maki_aseri:'sweat',maki_oshitoyaka:'demure',hisado_aseri:'sweat',mizumi_aseri:'sweat',mizumi_egao:'smile',mizumi_kanashii:'sad'}[file])+'.png':character(id).image;}
 
 export function speakerMarkup(mark){const ch=CHARACTERS.find(ch=>ch.mark===mark);return ch?renderRuby(ch.mark+'《'+ch.name+'》'):escapeHTML(mark);}
 export function updateStoryAvailability(root,id){const bio=root.querySelector('.story-description');if(bio)bio.textContent=STORY_DESCRIPTIONS[id];const ready=canStartStory(id),button=root.querySelector('[data-action="story-start"]');if(button){button.disabled=!ready;button.title=ready?'':'ストーリー本編は準備中です';}const status=root.querySelector('.story-pending');if(status)status.textContent=ready?STORY_CHAPTERS[id].title:'このキャラクターのストーリーは準備中です。';}

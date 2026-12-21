@@ -1,5 +1,5 @@
-import {speakerMarkup} from './menu.js?v=20261221-18';
-import {renderRuby} from './text.js?v=20261221-18';
+import {speakerMarkup} from './menu.js?v=20261222-1';
+import {renderRuby} from './text.js?v=20261222-1';
 
 // Only the enemy's first activation in each story battle has scenario dialogue.
 export class StoryAbilityDialogue {

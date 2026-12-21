@@ -1,6 +1,6 @@
-import {COLORS} from './config.js?v=20261221-18';
-import {ruleById} from './rules.js?v=20261221-18';
-import {colorizeRule} from './text.js?v=20261221-18';
+import {COLORS} from './config.js?v=20261222-1';
+import {ruleById} from './rules.js?v=20261222-1';
+import {colorizeRule} from './text.js?v=20261222-1';
 
 export function inspectCardMarkup(card){const color=COLORS.find(c=>c.id===card.color),rule=ruleById(card.ruleId);return `<article class="inspected-card" style="--card:${color.hex}"><div class="inspector-color">${color.name}</div><div class="inspector-rule"><h2>${colorizeRule(rule.name)}</h2><p>${colorizeRule(rule.description)}</p></div></article>`;}
 

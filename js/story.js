@@ -1,12 +1,12 @@
-import {parseScenario} from './scenario.js?v=20261221-18';
-import {CHARACTERS} from './characters.js?v=20261221-18';
+import {parseScenario} from './scenario.js?v=20261222-1';
+import {CHARACTERS} from './characters.js?v=20261222-1';
 export function storyOpponents(id){const church=id=>['asin','maki','hisado'].includes(id)?0:1;return CHARACTERS.filter(ch=>ch.id!==id).sort((a,b)=>(church(a.id)!==church(id))-(church(b.id)!==church(id))).map(ch=>ch.id).concat('rehashir');}
 export function readProgress(storage=globalThis.localStorage){try{return JSON.parse(storage?.getItem('precept-duel-story-progress')||'{}')||{};}catch{return {};}}
 export function unlockedOpponent(id,opponent,progress){const order=storyOpponents(id),index=order.indexOf(opponent);return index>=0&&order.slice(0,index).every(other=>progress[id]?.includes(other));}
 export function clearStory(progress,id,opponent,storage=globalThis.localStorage){if(!unlockedOpponent(id,opponent,progress))return false;progress[id]=[...new Set([...(progress[id]||[]),opponent])];try{storage?.setItem('precept-duel-story-progress',JSON.stringify(progress));}catch{}return true;}
 
 export const STORY_CHAPTERS={asin:{player:'asin',opponent:'maki',title:'惡 VS 魔',path:'scenario/01_惡/01_VS魔/'}};
-export const ADDITIONAL_STORY_CHAPTERS=[{player:'asin',opponent:'hisado',title:'惡 VS 煙',path:'scenario/01_惡/02_VS煙/'},{player:'asin',opponent:'mizumi',title:'惡 VS 淫',path:'scenario/01_惡/03_VS淫/',bgm:'carnival'}];
+export const ADDITIONAL_STORY_CHAPTERS=[{player:'asin',opponent:'hisado',title:'惡 VS 煙',path:'scenario/01_惡/02_VS煙/'},{player:'asin',opponent:'mizumi',title:'惡 VS 淫',path:'scenario/01_惡/03_VS淫/',bgm:'carnival'},{player:'asin',opponent:'hakuto',title:'惡 VS 酔',path:'scenario/01_惡/04_VS酔/',bgm:'carnival'}];
 export const storyChapter=(id,opponent)=>[...Object.values(STORY_CHAPTERS),...ADDITIONAL_STORY_CHAPTERS].find(ch=>ch.player===id&&ch.opponent===opponent);
 export const canStartStory=(id,opponent=storyOpponents(id)[0])=>!!storyChapter(id,opponent);
 export function parseAbilityDialogue(source){

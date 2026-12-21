@@ -15,7 +15,7 @@ export function parseScenario(source){
   const thought=text.match(/^([惡魔煙淫酔蔑])（(.*)）(.*)$/);
   const match=speech||thought;
   if(match){const popup=match[3].includes('キットの画像がポップアップ表示');lines.push({speaker:match[1],text:match[2],expression:match[3].replace('キットの画像がポップアップ表示','').trim(),kind:thought?'thought':'speech',background,...(popup?{popup:'kit'}:{})});}
-  else if(text==='ガッ'||text==='ジャン！')lines.push({speaker:'',text,expression:'',kind:'sound',background});
+  else if(text==='ガッ'||text==='ジャン！'||text==='グビッ')lines.push({speaker:'',text,expression:'',kind:'sound',background});
   else lines.push({speaker:'',text,expression:'',kind:'narration',background});
  }
  return lines;
